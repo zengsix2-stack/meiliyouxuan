@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN" data-page="points"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>积分权益 · 美丽优选</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--app-tint);color:var(--app-ink);font:14px/1.5 system-ui,"PingFang SC",sans-serif}button,a{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}button:disabled{opacity:.48;cursor:default}a{text-decoration:none}button:focus-visible,a:focus-visible{outline:2px solid var(--app-action);outline-offset:2px}.shell{max-width:460px;min-height:100dvh;margin:auto;background:var(--app-page);padding-bottom:calc(68px + env(safe-area-inset-bottom))}header{height:56px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 14px;background:var(--app-card);border-bottom:1px solid var(--app-line)}header strong{font-size:17px}header a{justify-self:start;color:var(--app-muted)}main{padding:12px 14px}.balance{padding:13px;background:var(--app-tint);border:1px solid var(--app-line);border-radius:11px;margin-bottom:13px}.line{display:flex;justify-content:space-between;align-items:center;gap:6px}.total{font-size:34px;font-weight:750;line-height:1.25;color:var(--app-muted)}.muted{color:var(--app-muted);font-size:12px}.progress{border-top:1px solid var(--app-line);margin-top:10px;padding-top:8px}.pill{padding:5px 9px;border:1px solid var(--app-line-strong);border-radius:20px;color:var(--app-muted);white-space:nowrap}.switch{display:flex;border:1px solid var(--app-line);border-radius:24px;background:var(--app-card);padding:3px;margin-bottom:10px}.switch button{flex:1;border-radius:20px;padding:8px}.switch [aria-pressed=true],.primary{background:var(--app-action);color:white;font-weight:650}.filters{display:flex;gap:16px;overflow:auto;margin:3px 0 9px}.filters button{padding:5px 1px;border-bottom:2px solid transparent;white-space:nowrap}.filters [aria-pressed=true]{border-color:var(--app-line-strong);color:var(--app-muted);font-weight:700}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card,.task{background:var(--app-card);border:1px solid var(--app-line);border-radius:9px;padding:7px}.photo{display:grid;place-content:center;justify-items:center;gap:3px;min-height:95px;background:var(--app-tint);border-radius:6px;color:var(--app-muted);font-size:12px}.photo span{font-size:20px}.card h2,.task h2{margin:6px 0 1px;font-size:14px}.card p,.task p,dialog p{margin:0}.card .line{margin-top:7px}.cost{color:var(--app-muted);font-weight:750;white-space:nowrap}.primary{padding:5px 9px;border-radius:15px;white-space:nowrap;font-size:13px}.tasks{display:grid;gap:8px}.task{padding:10px}.task h2{margin:0}.empty{padding:12px;background:var(--app-card);border-radius:8px;color:var(--app-muted)}nav{position:fixed;bottom:0;width:min(100%,460px);display:flex;background:var(--app-card);border-top:1px solid var(--app-line);padding:6px 5px calc(6px + env(safe-area-inset-bottom))}nav a{flex:1;text-align:center;font-size:12px;display:grid;gap:2px;padding:4px 0}nav span{font-size:19px;line-height:1.1}nav [aria-current]{background:var(--app-tint);color:var(--app-muted);border-radius:8px;font-weight:700}dialog{width:min(calc(100% - 28px),390px);border:0;border-radius:10px;padding:14px;color:inherit}dialog::backdrop{background:rgb(46 35 28 / 0.467)}dialog h2{font-size:17px;margin:0}dialog .line{margin-bottom:8px}.history{border-top:1px solid var(--app-line);padding:8px 0}
+</style>
+<link rel="stylesheet" href="assets/app-ui.css">
+<link rel="stylesheet" href="assets/beauty-theme.css">
+<div class="shell"><header><a id="back" href="points.html">‹ 返回</a><strong>积分权益</strong></header><main>
+<section class="balance"><div class="line"><strong>我的可用积分</strong><button class="pill" data-act="history">积分明细</button></div><div><strong class="total" id="balance"></strong> 分</div><div class="line progress"><span id="progress"></span><button class="pill" data-act="earn">做任务</button></div></section>
+<div class="line summary"><strong>今日赚积分</strong><a class="pill" href="points.html">去商城使用</a></div>
+<div id="page"></div></main>
+<nav aria-label="底部导航" data-app-nav></nav></div>
+<dialog id="dialog"><div class="line"><h2 id="title"></h2><form method="dialog"><button aria-label="关闭">×</button></form></div><div id="body"></div></dialog>
+<script src="assets/points-account.js"></script>
+<script src="assets/booking-records.js"></script>
+<script src="assets/red-packets.js"></script>
+<script src="assets/app-nav.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const tasks=[['每日签到',0],['浏览商城',100],['了解积分规则',120]];
+const account=window.PointsAccount,nav=window.AppNav;
+$('back').href=nav.returnTo('points.html');
+nav.draw('points');
+const entry=section=>nav.withReturn('points-benefits.html#'+section,nav.returnTo());
+const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let busy=false;
+function render(){
+ const state=account.get();
+ const checkIn=account.progress(state,state.day);
+ const done=id=>id===0?Boolean(checkIn.entry):state.tasks.includes(id);
+ $('balance').textContent=state.balance;
+ $('progress').textContent='今日任务 '+(state.tasks.length+Number(done(0)))+' / '+tasks.length;
+ $('page').innerHTML=`<section class="tasks">${tasks.map(([name,amount],i)=>`<article class="task line"><div><h2>${name}</h2><p class="muted">${done(i)?'已获得':'可得'} ${i===0?checkIn.reward+checkIn.bonus:amount} 积分（演示）</p></div><button class="primary" data-act="task" data-id="${i}" ${done(i)?'disabled':''}>${done(i)?'已完成':i===0?'签到':'去完成'}</button></article>`).join('')}</section>
+ <section class="task line"><div><h2>护理优惠券</h2><p class="muted">满 ¥199 减 ¥10</p></div><button class="pill" data-act="redeem-coupon">100 积分兑换</button></section>`;
+}
+function modal(title,body){$('title').textContent=title;$('body').innerHTML=body;if(!$('dialog').open)$('dialog').showModal()}
+function showPointsHistory(){
+ const {history,balance}=account.get();
+ const rows=history.map(([name,amount,day])=>`<div class="history line"><div><p>${escape(name)}</p>${day?`<p class="muted">${escape(day)}</p>`:''}</div><strong>${amount>0?'+':''}${amount} 积分</strong></div>`).join('');
+ const shop=nav.withReturn('points.html',entry('history'));
+ modal('积分明细',`<div class="history line"><strong>可用 ${balance} 积分</strong><a class="pill" href="${escape(shop)}">去商城使用</a></div>`+
+  (rows||'<p class="muted">暂无积分记录。</p>'));
+}
+function myCoupons(){
+ const entries=window.RedPackets.careCoupons();
+ const couponLink=coupon=>nav.withReturn('projects.html?'+new URLSearchParams({city:nav.selectedCity(),coupon:coupon.id}),entry('coupons'));
+ modal('我的优惠券',entries.map(coupon=>`<div class="history"><strong>${escape(coupon.title)} · ¥${coupon.amount}</strong><p class="muted">到店护理 · 满 ¥${coupon.minimum} 可用 · 有效至 ${escape(coupon.expiry)}</p><div class="line"><span class="muted">${escape(coupon.source)} · ${coupon.status}</span>
+ ${coupon.status==='可使用'?`<a class="pill" href="${escape(couponLink(coupon))}">查看适用项目</a>`:''}</div></div>`).join('')||'<p class="muted">暂无优惠券。连签 7 天可领。</p>');
+}
+async function complete(id){
+ if(!tasks[id]||busy)return;
+ busy=true;
+ try{
+  if(id===0){
+   const {entry,changed}=await account.checkIn();
+   modal(changed?'签到成功':'今日已签到',`<p>今日签到 +${entry.reward} 积分${entry.coupon?'，另获「'+entry.coupon.name+'」':entry.bonus?'，连签奖励 +'+entry.bonus+' 积分':''}已记入积分明细。</p><a class="pill" href="check-in.html?back=points-benefits.html">查看签到日历</a>`);
+  }else{
+   const [name,amount]=tasks[id];
+   await account.completeTask(id,name,amount);
+   if(id===1)location.href='points.html';
+   if(id===2)$('dialog').close();
+  }
+ }catch{
+  modal('积分更新失败','<p>积分未写入，请重试。</p>');
+ }finally{busy=false;render()}
+}
+document.addEventListener('click',async event=>{
+ const b=event.target.closest('[data-act]');if(!b||b.disabled)return;
+ const id=Number(b.dataset.id);
+ switch(b.dataset.act){
+  case 'history':showPointsHistory();break;
+  case 'coupons':myCoupons();break;
+  case 'earn':$('page').scrollIntoView({block:'start'});break;
+  case 'task':
+   if(id===0||id===1)await complete(id);
+   else modal('积分规则','<p>积分最高抵扣券后商品金额的 10%。任务每天可完成 1 次。</p><button class="pill" data-act="read-rules">已了解</button>');
+   break;
+  case 'read-rules':await complete(2);break;
+  case 'redeem-coupon':
+   modal('兑换护理优惠券','<p>100 积分兑换 ¥10 护理券。</p><button class="primary" data-act="confirm-coupon">确认兑换</button>');
+   break;
+  case 'confirm-coupon':
+   if(busy)break;
+   busy=true;
+   try{
+    const result=await account.redeemCareCoupon();
+    if(result.changed)modal('兑换成功','<p>护理优惠券已到账。</p><button class="pill" data-act="coupons">查看优惠券</button>');
+    else modal('积分不足','<p>需 100 积分才能兑换。</p>');
+   }catch{modal('兑换失败','<p>积分未扣除，请重试。</p>')}
+   finally{busy=false;render()}
+   break;
+
+ }
+});
+function refresh(){
+ render();
+ if(!$('dialog').open)return;
+ if($('title').textContent==='我的优惠券')myCoupons();
+ if($('title').textContent==='积分明细')showPointsHistory();
+}
+window.addEventListener('storage',event=>{if(event.key===account.key||event.key?.startsWith('booking:'))refresh()});
+window.addEventListener('pageshow',event=>{if(event.persisted)refresh()});
+render();
+if(location.hash==='#history')showPointsHistory();
+if(location.hash==='#coupons')myCoupons();
+</script></html>

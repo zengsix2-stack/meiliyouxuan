@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN" data-page="projects">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>丽人优选 · 门店目录</title>
+<link rel="stylesheet" href="assets/profile-layout.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+<style>
+.shell{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+header a{text-decoration:none;justify-self:start}
+#directory-view > form:first-child{margin-top:10px}
+form{display:flex;gap:7px;margin-bottom:9px}
+input{flex:1;min-width:0;padding:8px;border:1px solid var(--app-line);border-radius:5px}
+.secondary{padding:6px 10px}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--app-line);margin-bottom:9px}
+.tabs button{padding:7px 1px;border-bottom:2px solid transparent}
+.tabs button[aria-pressed=true]{border-color:var(--app-gold-text);font-weight:700}
+.venue{display:grid;grid-template-columns:77px minmax(0,1fr) auto;gap:10px;align-items:center;text-decoration:none;padding:10px;background:var(--app-card);border:1px solid var(--app-line);border-radius:7px;margin-bottom:8px}
+.venue .placeholder{height:62px;display:grid;place-items:center;border:1px solid var(--app-line);border-radius:4px;font-size:11px}
+.venue .metadata{display:grid;gap:3px}
+.venue strong{font-size:15px}
+.venue small{color:var(--app-muted)}
+.venue:active{background:var(--app-tint)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,460px)}
+</style>
+<link rel="stylesheet" href="assets/beauty-theme.css">
+<div class="shell">
+<header id="directory-header">
+ <a id="back" hidden>〈 返回</a>
+ <select id="city" class="city-select" aria-label="选择城市" hidden></select>
+ <strong id="title">丽人优选</strong>
+ <a id="history-link" hidden>历史记录</a>
+ <span id="context-city" class="muted" hidden></span>
+</header>
+<main>
+ <section id="history-list" class="visit-history" aria-label="已完成的到店项目" hidden></section>
+ <div id="directory-view">
+ <form id="search"><input id="term" name="term" aria-label="搜索机构或美容院" placeholder="搜索机构或美容院"><button class="secondary">搜索</button></form>
+ <div id="tabs" class="tabs" aria-label="门店类型"></div>
+ <div id="venues"></div>
+ </div>
+</main><nav aria-label="底部导航" data-app-nav></nav></div>
+<script src="assets/app-media.js"></script>
+<script src="assets/app-nav.js"></script>
+<script src="assets/beauty-venues.js"></script>
+<script src="assets/booking-records.js"></script>
+<script src="assets/project-pricing.js"></script>
+<script src="assets/points-account.js"></script>
+<script src="assets/red-packets.js"></script>
+<script>
+(function () {
+ 'use strict';
+ const $=id=>document.getElementById(id), nav=window.AppNav, city=nav.selectedCity();
+ const directory=window.BeautyVenues, types=['全部','医美机构','美容院'];
+ const params=new URLSearchParams(location.search);
+ const historyView=params.get('view')==='history';
+ const packets=window.RedPackets;
+ const {id:offerId,offer,label}=packets.selection(params);
+ const service=directory.referredService(params);
+ let type=types.includes(params.get('type'))?params.get('type'):'全部';
+ let term=(params.get('term')||'').slice(0,80);
+ $('term').value=term;
+ const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const previous=nav.returnTo();
+ const entryLink=(id,scroll=0)=>{
+  const context={...directory.context(params),type,term,scroll};
+  const link=directory.link(id,city,context);
+  if(!previous)return link;
+  const list=nav.withReturn('projects.html?'+new URLSearchParams({city,...context}),previous);
+  return nav.withReturn(link,list);
+ };
+ const listUrl='projects.html?'+new URLSearchParams({city});
+ const historyUrl='projects.html?'+new URLSearchParams({city,view:'history'});
+ const backLink=historyView?(previous||listUrl):previous||(params.has('coupon')?'points-benefits.html#coupons':params.has('packet')?'coupons.html?'+new URLSearchParams({city,...(params.get('couponFrom')==='profile'?{from:'profile'}:{})}):'');
+ const header=$('directory-header');
+ header.dataset.view=historyView?'history':backLink?'context':'directory';
+ $('back').hidden=!backLink;
+ if(backLink)$('back').href=backLink;
+ nav.draw('projects',city);
+ if(historyView){
+  $('title').textContent='历史记录';
+  document.title='历史记录 · 丽人优选';
+  $('directory-view').hidden=true;
+  $('history-list').hidden=false;
+  const date=new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeZone:'Asia/Shanghai'});
+  const timestamp=record=>Number(new Date(record.completedAt||record.createdAt));
+  const records=window.BookingRecords.all().filter(record=>record.status==='已完成').sort((a,b)=>timestamp(b)-timestamp(a));
+  const backToHistory=nav.withReturn(historyUrl,backLink);
+  $('history-list').innerHTML=records.map(record=>{
+   const href=nav.withReturn(window.BookingRecords.link(record.number),backToHistory);
+   const completion=record.completedAt?new Date(record.completedAt):null;
+   const visitDate=completion&&Number.isFinite(completion.getTime())?date.format(completion):record.time;
+   return `<a class="venue visit-record" href="${escape(href)}">
+    <span class="metadata"><strong>${escape(record.store||'门店信息待补充')}</strong><span>${escape(record.project||'到店项目')}</span>
+     ${visitDate?`<small>${escape(visitDate)}</small>`:''}</span><span aria-hidden="true">〉</span></a>`;
+  }).join('')||'<p class="card muted" role="status">暂无已完成的到店项目</p>';
+  return;
+ }
+ if(backLink){
+  $('context-city').textContent=city;
+  $('context-city').hidden=false;
+ }else{
+  const selector=$('city');
+  selector.innerHTML=nav.cities.map(value=>`<option>${value}</option>`).join('');
+  selector.value=city;
+  selector.hidden=false;
+  selector.addEventListener('change',()=>{
+   nav.rememberCity(selector.value);
+   location.href='projects.html?'+new URLSearchParams({city:selector.value,type,term});
+  });
+  const history=$('history-link');
+  const updateHistory=()=>{
+   const returnUrl='projects.html?'+new URLSearchParams({city,type,term,scroll:window.scrollY||0});
+   history.href=nav.withReturn(historyUrl,returnUrl);
+  };
+  updateHistory();
+  history.addEventListener('click',updateHistory);
+  history.hidden=false;
+ }
+ function render(){
+  $('tabs').innerHTML=types.map(item=>`<button type="button" data-type="${item}" aria-pressed="${item===type}">${item}</button>`).join('');
+  const entries=directory.entries.filter(entry=>(type==='全部'||entry.type===type)&&
+   (entry.name+entry.area+entry.specialties+entry.type).includes(term)&&(service===null||entry.projectIds.includes(service))&&(!offerId||packets.applicable(offer,entry).length));
+  $('venues').innerHTML=entries.map(entry=>`<a class="venue" href="${escape(entryLink(entry.id))}" data-venue="${entry.id}">
+   ${AppMedia.photo(AppMedia.venue(entry.id),'','photo-cover')}
+   <span class="metadata"><strong>${entry.name}</strong><small>${entry.type} · ${city} ${entry.area}</small><small>${entry.specialties}</small></span>
+   <span aria-hidden="true">〉</span></a>`).join('')||'<p class="card muted">'+(offerId?'暂无符合此'+label+'门槛的项目。':service!==null?'暂无适用门店。':'未找到门店。')+'</p>';
+  if(service!==null)$('venues').insertAdjacentHTML('afterbegin',`<p class="card muted">适用项目 · ${escape(directory.projects[service][0])}</p>`);
+  if(offerId)$('venues').insertAdjacentHTML('afterbegin',offer?`<p class="card muted">${escape(offer.title)} · 满 ¥${offer.minimum} 减 ¥${offer.amount} · ${offer.status}</p>`:`<p class="card muted">${label}不存在。</p>`);
+ }
+ $('search').addEventListener('submit',event=>{event.preventDefault();term=$('term').value.trim().slice(0,80);render()});
+ $('tabs').addEventListener('click',event=>{const button=event.target.closest('[data-type]');if(button){type=button.dataset.type;render();}});
+ $('venues').addEventListener('click',event=>{
+  const link=event.target.closest('a[data-venue]');
+  if(link)link.href=entryLink(link.dataset.venue,window.scrollY||0);
+ });
+ render();
+ const scroll=Number(params.get('scroll'));
+ if(Number.isFinite(scroll)&&scroll>0)window.scrollTo(0,scroll);
+}());
+</script>
+</html>

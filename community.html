@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN" data-page="community"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>种草补贴 · 美丽优选</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--app-tint);color:var(--app-ink);font:15px/1.5 system-ui,"PingFang SC",sans-serif}button,input,textarea,select{font:inherit;color:inherit}button,a{cursor:pointer}button{border:0;background:none}a{color:var(--app-muted);text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--app-action);outline-offset:2px}.shell{max-width:460px;min-height:100dvh;margin:auto;background:var(--app-page);padding-bottom:calc(83px + env(safe-area-inset-bottom))}header,nav{background:var(--app-card);z-index:2}header{position:sticky;top:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:56px;padding:0 14px;border-bottom:1px solid var(--app-line)}header strong{font-size:17px;grid-column:2}header button:first-child{justify-self:start}header button:last-child{justify-self:end}nav{position:fixed;bottom:0;width:min(100%,460px);display:flex;padding:7px 5px calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--app-line)}nav a,nav button{flex:1;text-align:center;font-size:12px;display:grid;gap:2px;padding:5px 0;color:var(--app-ink)}nav span{font-size:20px;line-height:1}nav [aria-current]{background:var(--app-tint);color:var(--app-muted);border-radius:8px;font-weight:700}main{padding:13px 14px}h1,h2,h3,p{margin:0}h1{font-size:23px;line-height:1.35}h2{font-size:17px}h3{font-size:15px}.muted{color:var(--app-muted);font-size:13px}.link{color:var(--app-muted);padding:6px}.block,.post{background:var(--app-card);border:1px solid var(--app-line);border-radius:9px;padding:13px;margin-bottom:10px}.head,.person,.actions{display:flex;align-items:center;gap:8px}.head{justify-content:space-between;margin-bottom:9px}.search{display:flex;gap:6px;margin-bottom:10px}.search input,.field input:not([type=file]),.field textarea,.field select{width:100%;background:var(--app-card);border:1px solid var(--app-line);border-radius:7px;padding:9px}.tabs{display:flex;gap:5px;overflow:auto;white-space:nowrap;margin-bottom:10px}.tabs button,.chip{padding:6px 8px;background:var(--app-tint);border-radius:6px;color:var(--app-muted);font-size:13px}.tabs [aria-pressed=true]{background:var(--app-action);color:white}.topics,.actions{display:flex;gap:6px;flex-wrap:wrap}.feed{columns:2;column-gap:8px}.feed .post{break-inside:avoid}.post{display:block;text-align:left;padding:0;overflow:hidden;width:100%}.placeholder{display:grid;place-items:center;background:var(--app-tint);color:var(--app-muted);min-height:112px;padding:8px;text-align:center;font-size:13px}.placeholder:before{content:"▧";display:block;font-size:24px;line-height:1;color:var(--app-muted)}.detail .placeholder{min-height:180px;border-radius:7px;margin:10px 0}.avatar{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--app-tint);color:var(--app-muted);flex:none}.person button{padding:0;text-align:left}.primary,.secondary{padding:8px 12px;border-radius:7px;border:1px solid var(--app-line-strong);font-weight:650}.primary{background:var(--app-gold);color:var(--app-ink)}.secondary{color:var(--app-muted);background:white}.field{display:grid;gap:5px;margin-bottom:11px}.block>p+p{margin-top:8px}.notice{padding:8px;background:var(--app-tint);border-radius:6px;color:var(--app-muted);font-size:13px;margin:9px 0}.comments article{padding:8px 0;border-top:1px solid var(--app-line)}.stats{display:flex;gap:18px;margin:10px 0}.row{display:block;width:100%;text-align:left;border-top:1px solid var(--app-line);padding:9px 0}dialog{width:min(calc(100% - 28px),390px);border:0;border-radius:10px;padding:14px;color:inherit}dialog::backdrop{background:rgb(46 35 28 / 0.467)}.content{white-space:pre-wrap;overflow-wrap:anywhere}
+.primary:disabled{opacity:.5;cursor:default}.reward{display:grid;justify-items:center;gap:4px;padding:15px;background:var(--app-tint);border-radius:8px;color:var(--app-muted)}.reward strong{font-size:30px}</style>
+<link rel="stylesheet" href="assets/app-ui.css">
+<style>
+.publish-associations{padding-block:3px 8px}
+.publish-associations summary{cursor:pointer;color:var(--app-gold-text);padding-block:6px;font-size:13px}
+.community-tools:not([hidden]){grid-column:3;justify-self:end;display:flex}
+.community-icon{display:grid;place-items:center;width:40px;height:44px;padding:0;color:var(--app-ink)}
+.community-icon svg{width:21px;height:21px}
+.community-profile-links{display:flex;flex-wrap:wrap;gap:5px;border-top:1px solid var(--app-line);padding-top:5px;font-size:13px}
+
+#view[data-route="home"]{padding-top:2px;padding-bottom:53px}
+#view[data-route="home"] .tabs{gap:clamp(9px,3vw,15px);margin-bottom:9px;border-bottom:1px solid var(--app-line);scrollbar-width:none}
+#view[data-route="home"] .tabs button{
+ flex:none;position:relative;min-height:44px;padding:0 3px;
+ border-radius:0;background:transparent;color:var(--app-muted);font-size:13px;
+}
+#view[data-route="home"] .tabs button[aria-pressed="true"]{color:var(--app-ink);font-weight:700}
+#view[data-route="home"] .tabs button[aria-pressed="true"]::after{
+ content:"";position:absolute;bottom:0;left:50%;width:18px;height:2px;
+ background:var(--app-gold-text);border-radius:2px;transform:translateX(-50%);
+}
+#view[data-route="home"] .tabs button:focus-visible{outline-offset:-3px}
+html[data-page="community"] .feed>.post{
+ padding:0;margin:0 0 8px;border:0;border-radius:11px;overflow:hidden;
+}
+.post-open{display:block;width:100%;padding:0;text-align:left}
+.post-cover{display:block;aspect-ratio:var(--cover-ratio,1 / 1);overflow:hidden;background:var(--app-media-fill)}
+.feed>.post:nth-child(3n+1){--cover-ratio:5 / 6}
+.feed>.post:nth-child(3n+2){--cover-ratio:5 / 4}
+.post-cover .app-photo,.post-cover .placeholder{width:100%;height:100%;border-radius:0}
+.post-cover .placeholder{min-height:0}
+.post-title{
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+ overflow:hidden;margin:8px 9px 1px;font-size:14px;line-height:1.42;font-weight:670;overflow-wrap:anywhere;
+}
+.post-meta{display:flex;align-items:center;justify-content:space-between;gap:2px;padding:0 7px 2px}
+.post-meta .post-author,.post-like{
+ display:flex;align-items:center;min-height:32px;gap:4px;padding:2px;color:var(--app-muted);font-size:11px;
+}
+.post-author{min-width:0}
+.post-author span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.post-meta .avatar{width:19px;height:19px;font-size:10px}
+.post-like{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.post-like svg{width:16px;height:16px}
+.post-like[aria-pressed="true"]{color:var(--app-gold-text)}
+.post-like[aria-pressed="true"] svg{fill:currentColor}
+.post-open:focus-visible,.post-like:focus-visible,.post-author:focus-visible{outline-offset:-2px}
+html[data-page="community"] .fab{
+ position:fixed;bottom:calc(72px + env(safe-area-inset-bottom));
+ right:max(14px,calc((100vw - 460px)/2 + 14px));z-index:1;
+ display:flex;align-items:center;gap:5px;min-height:44px;padding:0 13px;
+ border-radius:24px;box-shadow:0 3px 10px rgb(46 35 28 / .18);font-size:14px;
+}
+.fab svg{width:17px;height:17px}
+</style>
+<link rel="stylesheet" href="assets/beauty-theme.css">
+<div class="shell">
+ <header>
+  <button id="back" class="link" hidden>返回</button>
+  <strong id="title">种草补贴</strong>
+  <div id="community-tools" class="community-tools">
+   <button id="search-entry" class="community-icon" data-act="search" aria-label="搜索笔记、用户、话题"></button>
+   <button id="top" class="community-icon" aria-label="我的社区"></button>
+  </div>
+ </header>
+ <main id="view"></main>
+ <nav aria-label="底部导航" data-app-nav></nav>
+</div>
+<dialog id="dialog"><div class="head"><h2 id="dialogTitle"></h2><form method="dialog"><button class="link">关闭</button></form></div><div id="dialogBody"></div></dialog>
+<script src="assets/app-media.js"></script>
+<script src="assets/app-nav.js"></script>
+<script src="assets/meibei-account.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+window.AppNav.draw('subsidy');
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const meibei=window.MeibeiAccount;
+const cats=['推荐','护肤心得',meibei.diaryType,'项目测评','知识科普'];
+const topics=['换季护肤','敏感肌护理','抗衰日记','皮肤管理','日常护肤','种草补贴'];
+const users=[['若宁','记录换季护肤和日常护理的个人感受',238,42],['初禾','记录到店经历与护肤使用感',176,31],['美丽优选编辑部','整理护肤信息与到店准备事项',1280,12],['我的主页','我的分享、收藏和护肤日记',0,0]];
+const seed=[
+ ['换季后，我把晚间护肤简化成三步','护肤心得',0,0,128,'护肤用品图','换季时我把日常用品逐个记下来。最近晚间只保留清洁、保湿和观察肌肤感受。记录的是我的使用习惯，具体选择还是看自己是否适合。'],
+ ['第一次做皮肤管理，我提前问了这几件事','医美日记',1,3,86,'门店环境图','到店前我先问了面诊流程、预约时长和大概费用。到店后把近期用过的产品告诉了医生。这里只记录个人到店体验。'],
+ ['两款面霜的使用记录','项目测评',0,1,64,'产品对比图','我分别记录了质地、香味和使用时的感受。使用体验因人而异，成分与适用情况可以先向专业人员确认。'],
+ ['面诊前可以记下哪些信息？','知识科普',2,2,102,'科普配图','可以先整理既往治疗、用药和过敏史，记下最关心的问题，在面诊时逐项沟通。具体诊疗由医生评估。'],
+ ['周末护肤记录：用量和使用感','护肤心得',1,4,47,'日常护理图','这周我给常用的护理产品做了记录，给自己留一份方便回看的清单。']
+].map(([title,cat,user,topic,likes,cover,body],id)=>({id,title,cat,user,topic,likes,cover,body,date:'2026-11-24'}));
+const fallback={posts:[],liked:[],saved:[],following:[],hidden:[],reports:[],comments:{},history:[],draft:null};
+function readCommunity(){
+ try{return JSON.parse(localStorage.getItem(meibei.communityKey)||'{}')||{}}
+ catch{return {}}
+}
+let data={...fallback,...readCommunity()};
+function storedPosts(){
+ return [...new Map([...data.posts,...(readCommunity().posts||[])].map(post=>[post.id,post])).values()].sort((a,b)=>b.id-a.id);
+}
+function persist(){
+ try{
+  data.posts=storedPosts();
+  localStorage.setItem(meibei.communityKey,JSON.stringify(data));
+ }catch{}
+}
+const posts=()=>[...data.posts,...seed];
+const getPost=id=>posts().find(p=>p.id===id);
+let route={name:'home'}, stack=[], category='推荐', query='', searchType='帖子', topicSort='热门', userTab='发布', uploads=[];
+const homeTabs=['推荐','最新',...cats.slice(1)];
+const urlParams=new URLSearchParams(location.search);
+const initial=urlParams.get('post');
+const profileSection=urlParams.get('profile');
+if(initial&&getPost(Number(initial))){route={name:'post',id:Number(initial)};stack.push({route:{name:'home'},scroll:0})}
+function remember(){stack.push({route,scroll:window.scrollY||0});}
+function go(name,id){remember();route={name,id};render(true)}
+function leavePage(){
+ const previous=stack.pop();
+ if(previous){route=previous.route;render();window.scrollTo(0,previous.scroll);return;}
+ location.href=window.AppNav.returnTo(profileSection?'profile.html':'prototype.html');
+}
+function walletLink(){
+ const nav=window.AppNav;
+ const homeUrl='community.html?'+new URLSearchParams({city:nav.selectedCity()});
+ const previous=nav.returnTo(profileSection?'profile.html':homeUrl);
+ const personalUrl=nav.withReturn(homeUrl+'&profile=publish',previous);
+ return esc(nav.withReturn('meibei.html?from=community',personalUrl));
+}
+const button=(act,label,id='',klass='link')=>`<button class="${klass}" data-act="${act}" data-id="${id}">${label}</button>`;
+const icons={
+ search:'M15.5 15.5 21 21M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Z',
+ plus:'M12 5v14M5 12h14',
+ heart:'M12 20.5 4.8 13.6C.6 9.2 6 3 10.1 7l1.9 1.8L13.9 7C18 3 23.4 9.2 19.2 13.6Z',
+ more:'M5 12h.01M12 12h.01M19 12h.01'
+};
+const icon=name=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+$('search-entry').innerHTML=icon('search');
+$('top').innerHTML=window.AppNav.icon('account');
+const avatar=id=>`<span class="avatar" aria-hidden="true">${users[id][0][0]}</span>`;
+const placeholder=label=>`<span class="placeholder">${esc(label)}</span>`;
+const demoPostMedia=[['serum','hydrate','mask'],['reception','treatment'],['hydrate'],['venue'],['oil']];
+const postMedia=(post,label,index=0)=>AppMedia.photo(demoPostMedia[post.id]?.[index]||'',label,'photo-cover')||placeholder(label);
+const notice='<p class="notice">个人体验仅供交流。诊疗以医生面诊为准。</p>';
+function postCard(post){
+ const liked=data.liked.includes(post.id);
+ return `<article class="post"><button class="post-open" data-act="post" data-id="${post.id}" aria-label="${esc(post.title)}"><span class="post-cover">${postMedia(post,post.cover)}</span><strong class="post-title">${esc(post.title)}</strong></button><div class="post-meta muted"><button class="person post-author" data-act="user" data-id="${post.user}">${avatar(post.user)}<span>${users[post.user][0]}</span></button><button class="post-like" data-act="like" data-id="${post.id}" aria-label="${liked?'取消点赞':'点赞'} · ${esc(post.title)}" aria-pressed="${liked}">${icon('heart')}${post.likes+Number(liked)}</button></div></article>`;
+}
+function feed(list){
+ const visible=list.filter(post=>!data.hidden.includes(post.id));
+ return visible.length?`<div class="feed">${visible.map(postCard).join('')}</div>`:'<p class="notice">暂时没有匹配的内容。</p>';
+}
+const chips=(values,act,active,label='')=>`<div class="tabs"${label?` role="group" aria-label="${label}"`:''}>${values.map(value=>`<button data-act="${act}" data-id="${value}" aria-pressed="${active===value}">${value}</button>`).join('')}</div>`;
+const card=(title,body)=>`<section class="block"><div class="head"><h2>${title}</h2></div>${body}</section>`;
+function home(){
+ const list=posts().filter(p=>['推荐','最新'].includes(category)||p.cat===category);
+ list.sort((a,b)=>category==='推荐'?b.likes-a.likes:b.id-a.id);
+ return chips(homeTabs,'category',category,'笔记分类')+feed(list)+button('publish',icon('plus')+'<span>写日记</span>',5,'primary fab');
+}
+function detail(p){
+ const comments=data.comments[p.id]||[];
+ return `<section class="block detail"><div class="head"><div class="person">${avatar(p.user)}<div>${button('user',users[p.user][0],p.user)}<p class="muted">${p.date}</p></div></div><div class="actions">${p.user===3?'':button('follow',data.following.includes(p.user)?'已关注':'关注',p.user,'secondary')}<button class="community-icon" data-act="post-menu" data-id="${p.id}" aria-label="更多笔记操作">${icon('more')}</button></div></div><h1>${esc(p.title)}</h1>${(p.media?.length?p.media:[p.cover]).map((label,index)=>postMedia(p,label,index)).join('')}<p class="content">${esc(p.body)}</p>${p.associations?.length?`<p class="muted">${p.associations.map(esc).join(' · ')}</p>`:''}<div class="topics">${button('topic','#'+topics[p.topic],p.topic,'chip')}</div>${notice}<div class="actions">${button('like',`${data.liked.includes(p.id)?'已点赞':'点赞'} ${p.likes+Number(data.liked.includes(p.id))}`,p.id)}${button('save',data.saved.includes(p.id)?'已收藏':'收藏',p.id)}</div></section>`+
+ card('评论',`<div class="comments">${comments.length?comments.map(c=>`<article><strong>我</strong><p class="content">${esc(c)}</p></article>`).join(''):'<p class="muted">还没有评论，欢迎分享你的看法。</p>'}</div><form class="search" id="comment"><input name="text" aria-label="评论内容" maxlength="200" required placeholder="写下你的评论"><button class="secondary">发送</button></form>`)+`<div class="head"><h2>相关推荐</h2></div>`+feed(posts().filter(item=>item.id!==p.id).slice(0,3));
+}
+let mediaVersion=0, mediaPending=false, mediaError='', exitPath='', composeBaseline='';
+const mediaLimit=9;
+const savedFields=['title','body','category','project','store','doctor'];
+function draftSnapshot(){
+ const form=$('publish'),fields=form?.elements;
+ return {
+  ...Object.fromEntries(savedFields.map(key=>[key,fields?.[key]?.value||''])),
+  topic:Number(fields?.topic?.value??route.id)||0,authorized:Boolean(fields?.authorized?.checked),
+  media:uploads.map(({type,duration})=>({type,duration}))
+ };
+}
+const hasDraftContent=draft=>Boolean(draft.title.trim()||draft.body.trim()||draft.media.length);
+function isDirty(){
+ if(route.name!=='publish')return false;
+ const draft=draftSnapshot();
+ return mediaPending||hasDraftContent(draft)&&JSON.stringify(draft)!==composeBaseline;
+}
+function askToLeave(destination=''){
+ exitPath=destination;
+ modal('保留这篇草稿？',`<p>还有未保存的内容。保存后可以继续编辑。</p><div class="actions">${button('keep-editing','继续编辑','','secondary')}${button('save-and-leave','存草稿并离开','','primary')}</div>`);
+}
+function back(){
+ if(isDirty()){askToLeave();return;}
+ leavePage();
+}
+function saveDraft(){
+ if(mediaPending){modal('正在读取素材',`<p>请等素材读取完成后再保存。</p>${button('keep-editing','继续编辑','','secondary')}`);return false;}
+ const draft=draftSnapshot();
+ if(!hasDraftContent(draft)){
+  modal('暂无草稿内容','<p class="notice">添加内容后可保存。</p>');return false;
+ }
+ const next={...data,posts:storedPosts(),draft};
+ try{localStorage.setItem(meibei.communityKey,JSON.stringify(next));}
+ catch{modal('草稿未保存','<p class="notice">当前内容仍在编辑页，请重试。</p>');return false;}
+ data=next;composeBaseline=JSON.stringify(draft);
+ return true;
+}
+const mediaLabel=item=>item.type==='image'?'图片占位':item.duration?item.duration.toFixed(1)+' 秒视频':'视频无法读取';
+function clearUploads(){
+ uploads.forEach(window.AppMedia.releaseUpload);
+ uploads=[];
+}
+function paintUploads(){
+ const {addTile,previewTile}=window.AppMedia;
+ const previews=uploads.map((item,i)=>previewTile(item,item.type==='image'?'图片 '+(i+1):mediaLabel(item),
+   `<button class="media-remove" type="button" data-act="remove-upload" data-id="${i}" aria-label="移除第 ${i+1} 项素材">×</button>`));
+ const options={multiple:true,disabled:mediaPending||uploads.length>=mediaLimit};
+ $('uploads').innerHTML=previews.join('')+addTile('upload','添加图片','image/*',options)+addTile('upload-video','添加视频','video/*',options);
+}
+const imageCount=()=>uploads.filter(item=>item.type==='image').length;
+const bodyLength=text=>Array.from(text.replace(/\s/g,'')).length;
+const eligibleMedia=()=>imageCount()>=3||uploads.some(item=>item.type==='video'&&item.duration>=5);
+function refreshPublish(){
+ const form=$('publish');
+ if(!form)return;
+ const length=bodyLength(form.elements?.body?.value||'');
+ $('bodyCount').textContent=`${length} / 30 字`;
+ const progress=`已选 ${imageCount()}/3 张图片`;
+ $('mediaHint').textContent=progress+' · '+(mediaPending?'正在读取素材…':mediaError||(eligibleMedia()?'素材已达标':'也可添加 1 个不少于 5 秒的视频。'));
+ for(const id of ['upload','upload-video'])$(id).disabled=mediaPending||uploads.length>=mediaLimit;
+ $('publishButton').disabled=mediaPending||!eligibleMedia()||length<30||!form.elements?.title?.value.trim()||!form.elements?.authorized?.checked;
+}
+function publish(){const draft=route.draft?data.draft:null;return `<form class="block" id="publish"><div aria-label="图片和视频" role="group"><h2>图片和视频</h2><div class="media-picker" id="uploads"></div><p id="mediaHint" class="muted" role="status">至少 3 张图片，或 1 个不少于 5 秒的视频。</p></div><label class="field">标题<input name="title" required maxlength="40" placeholder="写标题" value="${esc(draft?.title)}"></label><label class="field">正文<textarea name="body" rows="5" required maxlength="1200" placeholder="记录你的体验，至少 30 字">${esc(draft?.body)}</textarea><span id="bodyCount" class="muted">0 / 30 字</span></label><label class="field">分类<select name="category">${cats.slice(1).map(c=>`<option ${c===(draft?.category||(route.id===5?meibei.diaryType:''))?'selected':''}>${c}</option>`).join('')}</select></label><label class="field">添加话题<select name="topic">${topics.map((t,i)=>`<option value="${i}" ${route.id===i?'selected':''}>${t}</option>`).join('')}</select></label><details class="publish-associations"><summary>关联服务（选填）</summary><label class="field">项目<select name="project"><option value="">请选择</option><option ${draft?.project==='肌肤焕新管理'?'selected':''}>肌肤焕新管理</option><option ${draft?.project==='面部年轻化咨询'?'selected':''}>面部年轻化咨询</option></select></label><label class="field">门店<select name="store"><option value="">请选择</option><option ${draft?.store==='清禾皮肤管理中心'?'selected':''}>清禾皮肤管理中心</option><option ${draft?.store==='知颜美容护理门店'?'selected':''}>知颜美容护理门店</option></select></label><label class="field">医生<select name="doctor"><option value="">请选择</option><option ${draft?.doctor==='林医生'?'selected':''}>林医生</option><option ${draft?.doctor==='周医生'?'selected':''}>周医生</option></select></label></details><p class="notice">合规医美日记可获美贝（演示）。案例须授权，禁止承诺疗效或传播未经证实的医疗信息。</p><label class="field"><span><input type="checkbox" name="authorized" required ${draft?.authorized?'checked':''}> 我已获得素材发布授权</span></label><div class="actions"><button class="primary" id="publishButton" disabled>发布分享</button><button type="button" class="secondary" data-act="save-draft">存草稿</button></div></form>`}
+function profile(id){
+ const [name,bio,fans,following]=users[id];
+ const authored=posts().filter(p=>p.user===id);
+ const likes=authored.reduce((n,p)=>n+p.likes+Number(data.liked.includes(p.id)),0);
+ const body=userTab==='收藏'?(id===3?feed(posts().filter(p=>data.saved.includes(p.id))):'<p class="notice">该用户未公开收藏。</p>'):feed(authored.filter(p=>userTab!=='护肤日记'||['护肤心得','医美日记'].includes(p.cat)));
+ const ownLinks=id===3?`<div class="community-profile-links"><a class="link" href="${walletLink()}">我的美贝</a>${button('subsidy-rules','补贴规则')}${data.draft?button('drafts','草稿箱'):''}</div>`:'';
+ return `<div class="block"><div class="head"><div class="person">${avatar(id)}<h1>${name}</h1></div>${id===3?button('publish','写日记',5,'secondary'):button('follow',data.following.includes(id)?'已关注':'关注',id,'secondary')}</div><p class="muted">${bio}</p><div class="stats"><span>${fans+Number(data.following.includes(id))} 粉丝</span><span>${id===3?data.following.length:following} 关注</span><span>${likes} 获赞</span></div>${ownLinks}</div>`+chips(['发布','收藏','护肤日记'],'userTab',userTab)+body;
+}
+const personalSections={comments:'我的评论',likes:'我的点赞',following:'我的关注',followers:'我的粉丝',drafts:'草稿箱'};
+function personal(){
+ switch(route.id){
+  case 'likes':return feed(posts().filter(p=>data.liked.includes(p.id)));
+  case 'comments':{
+   const comments=posts().flatMap(post=>(data.comments[post.id]||[]).map(text=>`<div class="block"><strong>${esc(text)}</strong>${button('post',esc(post.title),post.id,'row')}</div>`));
+   return comments.join('')||'<p class="notice">暂无评论记录。</p>';
+  }
+  case 'following':return data.following.length?data.following.map(id=>button('user',users[id][0],id,'row')).join(''):'<p class="notice">暂无关注的用户。</p>';
+  case 'followers':return '<p class="notice">暂无粉丝记录。</p>';
+  case 'drafts':return data.draft?`<div class="block"><h2>${esc(data.draft.title||'未命名草稿')}</h2><p class="muted content">${esc(data.draft.body)}</p>${button('edit-draft','继续编辑','','secondary')}</div>`:'<p class="notice">暂无草稿。</p>';
+ }
+}
+if(['publish','diary','saved'].includes(profileSection)){
+ userTab={publish:'发布',diary:'护肤日记',saved:'收藏'}[profileSection];
+ route={name:'user',id:3};
+}
+if(Object.hasOwn(personalSections,profileSection))route={name:'personal',id:profileSection};
+function topicPage(id){
+ const related=posts().filter(p=>p.topic===id);
+ const list=[...related].sort((a,b)=>topicSort==='热门'?b.likes-a.likes:b.id-a.id);
+ return `<div class="block"><h1>#${topics[id]}</h1><p class="muted">${new Set(related.map(p=>p.user)).size} 人参与。</p>${button('publish','参与话题',id,'secondary')}</div>`+chips(['热门','最新'],'topicSort',topicSort)+feed(list);
+}
+function search(){
+ const term=query.toLowerCase();
+ let result='';
+ if(!term)result=card('热门搜索',`<div class="topics">${topics.map(name=>button('keyword',name,name,'chip')).join('')}</div>`)+card('搜索历史',data.history.length?data.history.map(word=>button('keyword',esc(word),esc(word),'chip')).join(''):'<p class="muted">暂无搜索记录。</p>');
+ else if(searchType==='帖子')result=feed(posts().filter(p=>(p.title+p.body+topics[p.topic]).toLowerCase().includes(term)));
+ else if(searchType==='用户')result=users.map(([name],id)=>name.toLowerCase().includes(term)?button('user',name,id,'row'):'').join('');
+ else result=topics.map((name,id)=>name.toLowerCase().includes(term)?button('topic','#'+name,id,'row'):'').join('');
+ return `<form class="search" id="searchForm"><input name="keyword" aria-label="搜索关键词" placeholder="搜索帖子、用户、话题" maxlength="40" value="${esc(query)}"><button class="secondary">搜索</button></form>`+chips(['帖子','用户','话题'],'searchType',searchType)+(result||'<p class="notice">没有找到相关结果。</p>');
+}
+function render(reset=false){
+ const homeView=route.name==='home';
+ const names={home:'种草补贴',post:'笔记详情',publish:'发布分享',user:route.id===3?'我的社区':'用户主页',topic:'话题详情',search:'社区搜索',personal:personalSections[route.id]};
+ $('title').textContent=names[route.name];
+ $('back').hidden=homeView;
+ $('community-tools').hidden=!homeView;
+ $('view').dataset.route=route.name;
+ $('view').innerHTML={home,post:()=>detail(getPost(route.id)),publish,user:()=>profile(route.id),topic:()=>topicPage(route.id),search,personal}[route.name]();
+ if(route.name==='publish'){paintUploads();refreshPublish();composeBaseline=JSON.stringify(draftSnapshot());}
+ if(reset)window.scrollTo(0,0);
+}
+function toggle(key,id){data[key]=data[key].includes(id)?data[key].filter(v=>v!==id):[...data[key],id];persist();render()}
+function modal(title,body){$('dialogTitle').textContent=title;$('dialogBody').innerHTML=body;if(!$('dialog').open)$('dialog').showModal()}
+function setQuery(word){query=word.trim();if(query){data.history=[query,...data.history.filter(item=>item!==query)].slice(0,8);persist()}render()}
+$('back').onclick=back;
+$('top').onclick=()=>{userTab='发布';go('user',3)};
+document.addEventListener('click',event=>{
+ const tab=event.target.closest('[data-app-nav] a');
+ if(tab?.href&&isDirty()){
+  event.preventDefault();
+  askToLeave(tab.href);
+  return;
+ }
+ const target=event.target.closest('[data-act]');
+ if(!target)return;
+ const {act,id}=target.dataset,n=Number(id);
+ switch(act){
+  case 'home':stack=[];route={name:'home'};render(true);break;
+  case 'post':case 'topic':go(act,n);break;
+  case 'user':userTab='发布';go('user',n);break;
+  case 'search':query='';go('search');$('searchForm').elements.keyword.focus();break;
+  case 'publish':mediaVersion++;clearUploads();mediaPending=false;mediaError='';go('publish',id===''?undefined:n);break;
+  case 'subsidy-rules':
+   modal('种草补贴活动说明','<p>仅合规医美日记可获美贝（演示）。正文至少 30 字，附 3 张以上图片或 1 个至少 5 秒的视频。</p><p>满 200 美贝可提现。1 美贝 = ¥1，服务费 6%。</p>');
+   break;
+  case 'post-menu':modal('笔记操作',`<div class="actions">${button('share','分享',n)}${button('report','举报',n)}${button('hide','不感兴趣',n)}</div>`);break;
+  case 'keep-editing':$('dialog').close();exitPath='';break;
+  case 'save-and-leave':
+   if(route.name==='publish'&&saveDraft()){
+    $('dialog').close();
+    if(exitPath)location.href=exitPath;else leavePage();
+    exitPath='';
+   }
+   break;
+  case 'save-draft':
+   if(route.name==='publish'&&saveDraft()){
+    route={name:'personal',id:'drafts'};
+    render(true);
+    modal('草稿已保存','<p class="notice">文字和素材占位已保存，可从草稿箱继续编辑。</p>');
+   }
+   break;
+  case 'drafts':go('personal','drafts');break;
+  case 'edit-draft':
+   if(data.draft){
+    clearUploads();
+    uploads=Array.isArray(data.draft.media)?data.draft.media.slice(0,mediaLimit):[];
+    mediaPending=false;mediaVersion++;mediaError='';
+    remember();route={name:'publish',id:data.draft.topic,draft:true};render(true);
+   }
+   break;
+  case 'remove-upload':
+   if(route.name==='publish'&&Number.isInteger(n)&&n>=0&&n<uploads.length){
+    const [removed]=uploads.splice(n,1);
+    window.AppMedia.releaseUpload(removed);mediaError='';paintUploads();refreshPublish();
+   }
+   break;
+  case 'category':{
+   category=id;render();
+   const selected=$('view').querySelector('.tabs [aria-pressed="true"]');
+   selected.focus({preventScroll:true});
+   selected.scrollIntoView({block:'nearest',inline:'nearest'});
+   break;
+  }
+  case 'topicSort':topicSort=id;render();break;
+  case 'userTab':userTab=id;render();break;
+  case 'searchType':searchType=id;render();break;
+  case 'keyword':setQuery(id);break;
+  case 'like':
+   toggle('liked',n);
+   if(target.classList.contains('post-like'))$('view').querySelector(`.post-like[data-id="${n}"]`)?.focus({preventScroll:true});
+   break;
+  case 'save':toggle('saved',n);break;
+  case 'follow':toggle('following',n);break;
+  case 'hide':if(!data.hidden.includes(n))data.hidden.push(n);persist();if($('dialog').open)$('dialog').close();if(route.name==='post')back();else render();break;
+  case 'report':modal('举报内容',`<form id="reportForm" data-id="${n}"><label class="field">选择原因<select name="reason"><option>疑似虚假宣传</option><option>未经授权的案例</option><option>不当医疗信息</option><option>其他</option></select></label><button class="primary">提交举报</button></form>`);break;
+  case 'share':{
+   const url=new URL(location.href);url.searchParams.set('post',n);
+   modal('分享日记','<label class="field">分享链接<input id="shareLink" readonly></label>');
+   $('shareLink').value=url.href;$('shareLink').select();break;
+  }
+ }
+});
+document.addEventListener('input',event=>{
+ if(event.target.form?.id==='publish')refreshPublish();
+});
+document.addEventListener('change',async event=>{
+ if(!['upload','upload-video'].includes(event.target.id)||route.name!=='publish'||mediaPending)return;
+ const type=event.target.id==='upload-video'?'video':'image';
+ const version=++mediaVersion;
+ const candidates=[...event.target.files].filter(file=>file.type.startsWith(type+'/'));
+ event.target.value='';
+ const files=candidates.slice(0,mediaLimit-uploads.length);
+ mediaError=candidates.length>files.length?`最多可添加 ${mediaLimit} 项素材。`:'';
+ mediaPending=Boolean(files.length);
+ refreshPublish();
+ const selected=await Promise.all(files.map(file=>window.AppMedia.inspectUpload(file).catch(()=>null)));
+ const valid=selected.filter(Boolean);
+ if(version!==mediaVersion||route.name!=='publish'){
+  valid.forEach(window.AppMedia.releaseUpload);
+  return;
+ }
+ uploads.push(...valid);
+ mediaPending=false;
+ if(valid.length!==files.length)mediaError='部分素材无法预览，请更换文件。';
+ paintUploads();
+ refreshPublish();
+});
+document.addEventListener('submit',event=>{
+ const form=event.target;
+ if(!['comment','publish','reportForm','searchForm'].includes(form.id))return;
+ event.preventDefault();
+ const fields=new FormData(form);
+ if(form.id==='searchForm'){setQuery(fields.get('keyword'));return}
+ if(form.id==='reportForm'){data.reports.push({id:Number(form.dataset.id),reason:fields.get('reason')});persist();modal('举报已记录','<p class="notice">举报已记录（演示）。</p>');return}
+ if(form.id==='comment'){
+  const text=fields.get('text').trim();if(!text)return;
+  (data.comments[route.id]??=[]).push(text);persist();render();return;
+ }
+ if(route.name!=='publish')return;
+ const title=fields.get('title').trim(),body=fields.get('body').trim();
+ if(!title||bodyLength(body)<30||mediaPending||!eligibleMedia()||!fields.get('authorized')){
+  modal('暂不能发布','<p>请填写标题和至少 30 字正文，添加至少 3 张图片或 1 个不少于 5 秒的视频，并确认发布授权。</p>');return;
+ }
+ const media=uploads.map(mediaLabel);
+ const cat=fields.get('category');
+ if(!cats.slice(1).includes(cat))return;
+ const meibeiReward=cat===meibei.diaryType?meibei.demoReward:0;
+ const previousPosts=storedPosts();
+ const id=Math.max(Date.now(),(previousPosts[0]?.id||0)+1);
+ const post={id,title,body,cat,user:3,topic:Number(fields.get('topic')),likes:0,cover:media[0],media,meibeiReward,associations:['project','store','doctor'].map(key=>fields.get(key)).filter(Boolean),date:new Date().toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'})};
+ const next={...data,posts:[post,...previousPosts],draft:route.draft?null:data.draft};
+ try{localStorage.setItem(meibei.communityKey,JSON.stringify(next));}
+ catch{modal('发布未完成','<p class="notice">内容未保存，请重试。</p>');return;}
+ data=next;clearUploads();userTab='发布';route={name:'user',id:3};render(true);
+ modal('发布成功',meibeiReward?`<div class="reward"><span>医美日记奖励</span><strong>+${meibeiReward} 美贝</strong><p class="muted">已记入美贝余额 · 演示数量</p></div><p class="notice"><a href="${walletLink()}">查看美贝余额及提现规则</a></p>`:'<p class="notice">已发布至「我的社区」。</p>');
+});
+window.addEventListener('beforeunload',event=>{
+ if(isDirty()){event.preventDefault();event.returnValue='';}
+});
+render();
+</script></html>

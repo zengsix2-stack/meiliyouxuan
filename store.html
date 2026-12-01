@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN" data-page="store"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>门店详情 · 美丽优选</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--app-tint);color:var(--app-ink);font:15px/1.55 system-ui,"PingFang SC",sans-serif}button,a{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}a{text-decoration:none}button:focus-visible,a:focus-visible{outline:2px solid var(--app-action);outline-offset:3px}.shell{max-width:460px;margin:auto;background:var(--app-page);min-height:100vh;padding-bottom:calc(92px + env(safe-area-inset-bottom))}header,footer{display:flex;align-items:center;background:var(--app-card);z-index:2}header{position:sticky;top:0;min-height:56px;padding:0 14px;justify-content:space-between;border-bottom:1px solid var(--app-line)}header strong{position:absolute;left:50%;transform:translateX(-50%);font-size:16px}header button,header a{display:inline-grid;place-items:center;min-width:38px;min-height:44px;font-size:21px}header a{font-size:28px}footer{position:fixed;bottom:0;width:min(100%,460px);gap:10px;padding:11px 16px calc(11px + env(safe-area-inset-bottom));border-top:1px solid var(--app-line)}footer button,.action{flex:1;padding:12px;border:1px solid var(--app-line-strong);border-radius:9px;font-weight:650;color:var(--app-muted)}.primary{background:var(--app-action);color:var(--app-card);border-color:var(--app-line-strong)}.hero{position:relative;background:var(--app-media-fill)}.hero>button:first-child{display:block;width:100%;padding:0}.hero img{display:block;width:100%;height:220px;object-fit:cover}.pager{position:absolute;bottom:10px;right:12px;display:flex;align-items:center;gap:6px;background:rgb(46 35 28 / 0.722);color:var(--app-card);border-radius:20px;padding:3px}.pager button{min-width:31px;min-height:31px;color:var(--app-card)}.section{background:var(--app-card);padding:19px 16px;margin-bottom:8px}h1,h2,h3,p{margin:0}h1{font-size:24px;line-height:1.35}h2{font-size:19px}h3{font-size:15px}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;gap:8px}.link,.gold{color:var(--app-muted)}.muted{color:var(--app-muted);font-size:13px}.rating{margin:8px 0;color:var(--app-muted);font-weight:700}.tags,.filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tags span,.filters button{background:var(--app-tint);color:var(--app-muted);border-radius:5px;padding:4px 8px;font-size:13px}.filters button[aria-pressed=true]{background:var(--app-action);color:white}.store-info{margin-top:13px;border-top:1px solid var(--app-line);padding-top:10px;display:grid;gap:6px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile,.doctor,.review,.case{border:1px solid var(--app-line);border-radius:9px;overflow:hidden;background:var(--app-card)}.tile{padding:0;text-align:left}.tile img{width:100%;aspect-ratio:1.75;object-fit:cover;display:block}.inside{display:grid;gap:4px;padding:10px}.rail{display:flex;gap:10px;overflow:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.rail>*{flex:none;scroll-snap-align:start}.doctor{display:grid;grid-template-columns:76px 1fr;width:270px;text-align:left;padding:10px;gap:10px}.doctor img{width:76px;height:88px;object-fit:cover;border-radius:6px}.doctor .inside{padding:0}.photo{width:170px;padding:0;text-align:left}.photo img{width:100%;height:104px;object-fit:cover;border-radius:7px}.case{padding:10px}.comparison{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.comparison span{display:grid;place-items:center;height:70px;background:var(--app-tint);color:var(--app-muted);border-radius:5px;font-size:13px}.review{padding:10px;margin-top:8px}.review h3{display:flex;justify-content:space-between}.avatar{display:inline-grid;place-items:center;width:28px;height:28px;margin-right:6px;border-radius:50%;background:var(--app-tint);color:var(--app-muted)}.list button{border-top:1px solid var(--app-line);width:100%;text-align:left;padding:10px 0}dialog{width:min(calc(100% - 30px),410px);max-height:85vh;border:0;border-radius:14px;padding:17px;color:inherit}dialog::backdrop{background:rgb(46 35 28 / 0.667)}dialog img{max-width:100%;border-radius:7px}dialog label{display:grid;gap:5px;margin:10px 0}dialog select,dialog textarea{font:inherit;padding:8px;border:1px solid var(--app-line);border-radius:6px;width:100%}dialog .head button{font-size:22px}.notice{padding:8px;background:var(--app-tint);border-radius:6px}
+.placeholder{display:grid;place-items:center;min-height:85px;padding:8px;background:var(--app-tint);color:var(--app-muted);font-size:13px;text-align:center}
+.hero .placeholder{height:220px}.doctor .placeholder{height:88px;border-radius:6px}.photo .placeholder{height:104px;border-radius:7px}.tile .placeholder{aspect-ratio:1.75}.photo{margin-top:5px}
+.doctor-list{display:grid;gap:8px}.doctor-list .doctor{width:100%;align-items:center}.doctor-list .inside{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}.doctor-list .inside>.muted{grid-column:1}.doctor-list .inside>.link{grid-column:2;grid-row:1/span 3;font-size:13px;white-space:nowrap}[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="assets/app-ui.css">
+<link rel="stylesheet" href="assets/beauty-theme.css">
+<div class="shell">
+<header><a id="back" href="prototype.html#hot-clinics" aria-label="返回">‹</a><strong>门店详情</strong><div><button id="share" aria-label="分享">↥</button><button id="favorite" aria-label="收藏" aria-pressed="false">☆</button></div></header>
+<main>
+<div class="hero"><button id="photo" aria-label="浏览门店图片"><span id="cover"></span></button><div class="pager"><button id="prev" aria-label="上一张">‹</button><span id="count">1 / 3</span><button id="next" aria-label="下一张">›</button></div></div>
+<section class="section"><h1 id="store"></h1><p class="rating">★ 4.9 <button class="link" data-scroll="reviews">128 条评价</button></p><div id="type" class="tags"></div><p id="bio" class="muted"></p><div class="store-info"><p>营业时间 · 每日 10:00–20:00</p><p id="address"></p><p class="muted">距离 · 2.4 km（示例）</p><div><button class="action" data-open="map">地图导航</button></div></div></section>
+<section class="section"><div class="head"><h2>热门项目</h2><button class="link" data-open="projects">查看全部</button></div><div class="grid" id="projects"></div></section>
+<section id="doctor-section" class="section"><div class="head"><h2>专业医生</h2></div><div class="doctor-list" id="doctors"></div></section>
+<section id="case-section" class="section"><div class="head"><h2>真实案例</h2></div><article class="case"><div class="comparison"><span>术前 · 待授权图片</span><span>术后 · 待授权图片</span></div><h3>皮肤管理 · 护理记录</h3><p class="muted">护理后第 28 天（示例）。图片经授权后展示。</p></article></section>
+<section class="section"><div class="head"><h2>门店环境</h2></div><div class="rail" id="environment"></div></section>
+<section class="section" id="reviews"><div class="head"><h2>用户评价</h2><button class="link" id="allReviews">查看全部</button></div><p class="rating">4.9 / 5 · 128 条评价（示例）</p><div class="filters" id="filters"></div><div id="reviewList"></div></section>
+<section class="section list"><div class="head"><h2>资质与服务保障</h2></div><button class="medical-only" data-open="license">医疗机构执业资质</button><button class="medical-only" data-open="doctorLicense">医生执业资质</button><button class="medical-only" data-open="equipment">医疗设备信息</button><button data-open="feedback">服务保障与投诉反馈</button></section>
+</main>
+<footer><button data-open="chat">在线咨询</button><button class="primary" data-open="booking">立即预约</button></footer>
+</div>
+<dialog id="modal"><div class="head"><h2 id="modalTitle"></h2><form method="dialog"><button aria-label="关闭">×</button></form></div><div id="modalBody"></div></dialog>
+<script src="assets/app-media.js"></script>
+<script src="assets/app-nav.js"></script>
+<script src="assets/beauty-venues.js"></script>
+<script src="assets/booking-records.js"></script>
+<script src="assets/project-pricing.js"></script>
+<script src="assets/points-account.js"></script>
+<script src="assets/red-packets.js"></script>
+<script>
+const param=new URLSearchParams(location.search);
+const id=Number(param.get('id'))||0;
+const city=['杭州','上海','成都'].includes(param.get('city'))?param.get('city'):'杭州';
+const venue=window.BeautyVenues.get(id);
+const store=venue.name;
+const medical=venue.type==='医美机构';
+const address=city+' · '+venue.area+' · 云庭广场 3 层（示例）';
+const $=id=>document.getElementById(id);
+$('store').textContent=store;
+$('type').innerHTML='<span>'+venue.type+'</span>';
+$('bio').textContent=medical?'皮肤管理与面部年轻化咨询。':'基础面部护理与放松服务。';
+$('doctor-section').hidden=!medical;
+$('case-section').hidden=!medical;
+document.querySelectorAll('.medical-only').forEach(button=>{button.hidden=!medical;});
+$('address').textContent=address;
+const directoryContext=window.BeautyVenues.context(param);
+if(param.get('from')==='directory')$('back').href='projects.html?'+new URLSearchParams({city,...directoryContext});
+if(param.get('from')!=='directory')$('back').href='prototype.html?'+new URLSearchParams({city})+(param.get('from')==='list'?'#clinic-list':'#hot-clinics');
+$('back').href=window.AppNav.returnTo($('back').href);
+const photos=[['门店外观',AppMedia.venue(id)],['接待区','reception'],[medical?'诊疗室与设备':'护理室','treatment']];
+let photo=0;
+const image=(file,label)=>AppMedia.photo(file,label,'photo-cover');
+function drawCover(){
+  const [label,file]=photos[photo];
+  $('cover').innerHTML=AppMedia.photo(file,label,'',true);
+  $('count').textContent=(photo+1)+' / '+photos.length;
+}
+function move(step){photo=(photo+step+photos.length)%photos.length;drawCover();}
+drawCover();
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('photo').onclick=()=>open('photo',photo);
+const {id:offerId,offer,label}=window.RedPackets.selection(param);
+const priceLabel=offer?.kind==='coupon'?'券后':'红包后';
+const service=window.BeautyVenues.referredService(param);
+const projectIds=offerId?window.RedPackets.applicable(offer,venue):
+ service!==null?venue.projectIds.filter(id=>id===service):medical?[0,1]:[6,4];
+const projects=projectIds.map(projectId=>window.BeautyVenues.projects[projectId]);
+const doctors=[['林医生','主治医师 · 从业 12 年','皮肤管理、面部年轻化','doctor-lin'],['周医生','主治医师 · 从业 10 年','皮肤评估、抗衰咨询','doctor-zhou']];
+const projectCards=()=>projects.map(([name,category,duration,price],i)=>`<button class="tile" data-open="project" data-id="${i}">${image(AppMedia.service(projectIds[i]),'')}<span class="inside"><strong>${name}</strong><span class="muted">${category} · ${duration} 分钟</span><strong class="gold">${offer?priceLabel+' ':'参考 '}¥${price-(offer?.amount||0)}</strong></span></button>`).join('')||`<p class="muted">${offerId?'暂无符合此'+label+'门槛的项目。':'此门店暂无对应护理项目。'}</p>`;
+$('projects').innerHTML=projectCards();
+$('doctors').innerHTML=doctors.map(([name,role,skill,file],i)=>`<button class="doctor" data-open="doctor" data-id="${i}">${image(file,name)}<span class="inside"><strong>${name}</strong><span class="muted">${role}</span><span class="muted">擅长 ${skill}</span><span class="link">详情与预约</span></span></button>`).join('');
+$('environment').innerHTML=photos.map(([name,file],i)=>`<button class="photo" data-open="photo" data-id="${i}">${image(file,name)}<span class="muted">${name}</span></button>`).join('');
+const reviews=[['好评','小林',5,medical?'接待流程清楚，面诊时有解释每一步。':'接待流程清楚，到店后介绍了护理步骤。'],['中评','阿宁',3,'护理过程舒适，周末等候时间略长。'],['差评','小周',2,'预约改期的沟通体验有待改善。']];
+let filter='全部',expanded=false;
+function renderReviews(){
+  $('filters').innerHTML=['全部','好评','中评','差评'].map(item=>`<button data-filter="${item}" aria-pressed="${item===filter}">${item}</button>`).join('');
+  const items=reviews.filter(item=>filter==='全部'||item[0]===filter);
+  $('reviewList').innerHTML=(expanded?items:items.slice(0,2)).map(([category,name,score,comment],index)=>`<article class="review"><h3><span><span class="avatar" aria-hidden="true">${name[0]}</span>${name} · ${category}</span><span class="gold">★ ${score}</span></h3><p class="muted">${comment}</p>${category==='好评'?'<button class="photo" data-open="photo" data-id="1" aria-label="查看评价配图">'+image('reception','评价配图')+'</button>':''}</article>`).join('');
+}
+renderReviews();
+$('allReviews').onclick=()=>{expanded=!expanded;filter='全部';$('allReviews').textContent=expanded?'收起':'查看全部';renderReviews()};
+const key='favorite-store-'+id+'-'+city;
+let saved=false;
+try{saved=localStorage.getItem(key)==='1'}catch{}
+function paintFavorite(){$('favorite').textContent=saved?'★':'☆';$('favorite').setAttribute('aria-pressed',String(saved));$('favorite').setAttribute('aria-label',saved?'取消收藏':'收藏')}
+paintFavorite();
+$('favorite').onclick=()=>{saved=!saved;paintFavorite();try{localStorage.setItem(key,saved?'1':'0')}catch{}};
+$('share').onclick=async()=>{try{if(navigator.share){await navigator.share({title:store,url:location.href});return}}catch(error){if(error.name==='AbortError')return}open('share')};
+function open(type,index=0){
+  const [pName,pDesc,pDuration,pPrice]=projects[index]||projects[0]||[];
+  if(type==='project'&&!pName)return;
+  const [dName,dRole,dSkill,dFile]=doctors[index]||doctors[0];
+  const [photoName,file]=photos[index]||photos[0];
+  const types={
+    photo:[photoName,image(file,photoName)],
+    projects:['全部项目',`<div class="grid">${projectCards()}</div>`],
+    project:[pName,`<p>${pDesc} · ${pDuration} 分钟 · 参考 ¥${pPrice}${offer?` · ${priceLabel} ¥${pPrice-offer.amount}`:''}</p><div class="fulfillment"><strong>到店使用</strong><p>仅限${store}使用。</p></div><p class="muted">服务以到店评估为准。</p><button class="action" data-open="booking" data-project="${projectIds[index]}">预约咨询</button>`],
+    doctor:[dName,`${image(dFile,dName)}<p>${dRole}</p><p>擅长 ${dSkill}</p><button class="action" data-open="booking" data-doctor="${index}">预约医生</button>`],
+    map:['地图与导航',`<p>${address}</p><p class="muted">示例地址</p><a class="link" href="https://uri.amap.com/search?keyword=${encodeURIComponent(city+' '+venue.area)}" target="_blank" rel="noopener">在高德地图查看区域</a>`],
+    chat:['在线咨询','<p class="notice">想了解哪项服务？</p><form data-demo="消息已记录（演示）"><label>消息<textarea required></textarea></label><button class="action">发送</button></form>'],
+    feedback:['服务保障与投诉反馈','<form data-demo="反馈已记录（演示）"><label>反馈内容<textarea required></textarea></label><button class="action">提交反馈</button></form>'],
+    license:['医疗机构执业资质','<p>待展示核验后的执业许可与诊疗范围。</p>'],
+    doctorLicense:['医生执业资质','<p>待展示核验后的医生资质。</p>'],
+    equipment:['医疗设备信息','<p>待展示设备型号与核验信息。</p>'],
+    share:['分享门店','<label>页面链接<textarea id="shareUrl" readonly></textarea></label>']
+  };
+  const view=types[type];
+  if(!view)return;
+  $('modalTitle').textContent=view[0];$('modalBody').innerHTML=view[1];
+  if(type==='share')$('shareUrl').value=location.href;
+  if(!$('modal').open)$('modal').showModal();
+}
+document.addEventListener('click',event=>{
+  const target=event.target.closest('[data-open],[data-scroll],[data-filter]');
+  if(!target)return;
+  if(target.dataset.open==='booking'){
+    if(!projectIds.length){open('projects');return;}
+    const booking=new URLSearchParams({store:id,city,from:param.get('from')||'home',...directoryContext});
+    if(target.dataset.project!==undefined)booking.set('project',target.dataset.project);
+    else booking.set('project',String(projectIds[0]));
+    if(target.dataset.doctor!==undefined)booking.set('doctor',target.dataset.doctor);
+    const previous=new URLSearchParams(location.search);
+    previous.delete('show');previous.delete('item');
+    previous.set('detailScroll',String(window.scrollY||0));
+    if(target.dataset.project!==undefined){
+      previous.set('show','project');
+      previous.set('item',projectIds.indexOf(Number(target.dataset.project)));
+    }
+    if(target.dataset.doctor!==undefined){previous.set('show','doctor');previous.set('item',target.dataset.doctor);}
+    location.href=window.AppNav.withReturn('booking.html?'+booking,'store.html?'+previous);
+
+    return;
+  }
+  if(target.dataset.open)open(target.dataset.open,Number(target.dataset.id)||0);
+  if(target.dataset.scroll)$(target.dataset.scroll).scrollIntoView({behavior:'smooth'});
+  if(target.dataset.filter){filter=target.dataset.filter;renderReviews()}
+});
+$('modal').addEventListener('submit',event=>{
+  if(!event.target.dataset.demo)return;
+  event.preventDefault();
+  const result=document.createElement('p');result.className='notice';result.role='status';result.textContent=event.target.dataset.demo;event.target.replaceWith(result);
+});
+const detailScroll=Number(param.get('detailScroll'));
+if(Number.isFinite(detailScroll)&&detailScroll>0)window.scrollTo(0,detailScroll);
+const restored=param.get('show'),restoredItem=Number(param.get('item'));
+if(restored==='project'&&projects[restoredItem]||restored==='doctor'&&medical&&doctors[restoredItem])open(restored,restoredItem);
+</script>
+</html>

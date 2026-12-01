@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN" data-page="meibei">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的美贝 · 美丽优选</title>
+<link rel="stylesheet" href="assets/profile-layout.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+<style>
+header a{text-decoration:none}
+.balance{font-size:33px;font-weight:750;margin:4px 0}
+.row{padding:5px 0}
+.line{border-top:1px solid var(--app-line);padding-top:8px;margin-top:6px}
+form{display:grid;gap:7px}
+input{padding:8px;border:1px solid var(--app-line-strong);border-radius:5px;width:100%}
+.primary{padding:8px 10px}
+button:disabled{opacity:.5}
+.withdrawal-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+</style>
+<link rel="stylesheet" href="assets/beauty-theme.css">
+<div class="shell"><header><a id="back" href="profile.html">〈 返回</a><strong>我的美贝</strong></header>
+<main>
+ <section class="card"><h2>可提现美贝</h2><p class="balance" id="balance">0</p><p class="muted">合规医美日记可获美贝。</p></section>
+ <section class="card"><h2>提现申请</h2><p class="muted">满 200 美贝可提现。1 美贝 = ¥1，服务费 6%。</p>
+ <form id="withdraw"><label for="amount">提现数量</label><input id="amount" type="number" min="200" step="1" inputmode="numeric" placeholder="至少 200 美贝" required>
+ <div id="estimate"></div><button id="submit" class="primary">申请提现（演示）</button><p id="message" role="status" class="muted"></p></form></section>
+ <section class="card"><h2>美贝明细</h2><div id="earnings"></div></section>
+ <section class="card"><h2>提现记录</h2><div id="withdrawals"></div></section>
+</main></div>
+<script src="assets/app-nav.js"></script>
+<script src="assets/meibei-account.js"></script>
+<script>
+(function () {
+'use strict';
+const $=id=>document.getElementById(id),account=window.MeibeiAccount;
+const money=cents=>'¥'+(cents/100).toFixed(2);
+const escape=text=>String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const row=(label,value)=>`<div class="row"><span>${label}</span><strong>${value}</strong></div>`;
+let busy=false;
+const fromCommunity=new URLSearchParams(location.search).get('from')==='community';
+$('back').href=window.AppNav.returnTo(fromCommunity?'community.html':'profile.html');
+function render(){
+ const state=account.get(),n=Number($('amount').value);
+ $('balance').textContent=state.balance;
+ const canWithdraw=Number.isSafeInteger(n)&&n>=account.minimum&&n<=state.balance;
+ $('submit').disabled=busy||!canWithdraw;
+ if(state.balance<account.minimum)$('estimate').innerHTML=`<p class="muted">还差 <strong>${account.minimum-state.balance} 美贝</strong>可申请提现。</p>`;
+ else if(canWithdraw){
+  const q=account.quote(n);
+  $('estimate').innerHTML=row('提现金额',money(q.grossCents))+row('平台服务费 · 6%',money(q.feeCents))+row('预计到账',money(q.netCents));
+ }else $('estimate').innerHTML=`<p class="muted">${n>state.balance?'提现金额超过可用余额。':'输入至少 200 美贝，查看预计到账金额。'}</p>`;
+ $('earnings').innerHTML=state.earnings.map(entry=>`<div class="line">${row(escape(entry.title),'+'+entry.amount+' 美贝')}<p class="muted">${escape(entry.day)} · 日记发布奖励</p></div>`).join('')||'<p class="muted">暂无美贝收入。</p>';
+ $('withdrawals').innerHTML=state.withdrawals.map((entry,index)=>{
+  const pending=entry.status==='处理中（演示）',id=escape(entry.id||'legacy-'+(state.withdrawals.length-index-1));
+  const result=entry.status==='提现失败'?'已全额退回美贝余额':entry.status==='提现成功'?'到账金额 '+money(entry.netCents)+'（演示）':'预计到账 '+money(entry.netCents);
+  return `<div class="line">${row(entry.amount+' 美贝',escape(entry.status))}<p class="muted">${escape(entry.day)} · ${result}</p>
+  ${pending?`<div class="withdrawal-actions"><button class="secondary" data-result="success" data-id="${id}">模拟到账</button><button class="secondary" data-result="failure" data-id="${id}">模拟失败</button></div>`:''}</div>`;
+ }).join('')||'<p class="muted">暂无提现申请。</p>';
+
+}
+$('amount').addEventListener('input',render);
+$('withdraw').addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(busy)return;
+ const amount=Number($('amount').value);
+ busy=true;render();
+ try{
+  const result=await account.request(amount);
+  $('message').textContent=result.error||'提现申请已记录（演示）。';
+  if(result.entry)$('amount').value='';
+ }catch{$('message').textContent='申请未保存，请重试。'}
+ finally{busy=false;render()}
+});
+$('withdrawals').addEventListener('click',async event=>{
+ const button=event.target.closest('[data-result]');
+ if(!button||busy)return;
+ busy=true;
+ try{
+  const success=button.dataset.result==='success';
+  const result=await account.settle(button.dataset.id,success);
+  $('message').textContent=result.error||(success?'已记录模拟到账。':'提现失败，申请金额已退回美贝余额。');
+ }catch{$('message').textContent='状态未能更新，请重试。'}
+ finally{busy=false;render()}
+});
+window.addEventListener('pageshow',render);
+window.addEventListener('storage',event=>{if([account.cashoutKey,account.communityKey].includes(event.key))render();});
+render();
+}());
+</script>
+</html>

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN" data-page="profile">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我的 · 美丽优选</title>
+<link rel="stylesheet" href="assets/profile-layout.css">
+<link rel="stylesheet" href="assets/check-in.css">
+<style>
+.shell{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+a{text-decoration:none}
+header button{grid-column:3;justify-self:end;display:grid;place-items:center;width:38px;height:38px}.identity,.actions{display:flex;align-items:center;gap:8px}h1{font-size:22px;line-height:1.3}h3{font-size:14px}.link,.block .check-in-link{color:var(--app-muted);font-size:13px}.block .check-in-link{text-decoration:underline}.icon{width:21px;height:21px;flex:none;color:var(--app-muted)}.identity{min-height:65px;margin:0 0 10px;padding:0 0 2px;gap:10px}.identity>div{flex:1;min-width:0}.identity h1{overflow-wrap:anywhere}.avatar{width:52px;height:52px;display:grid;place-items:center;background:var(--app-tint);border-radius:50%;border:1px solid var(--app-line)}.avatar .icon{width:26px;height:26px}.badge{display:inline-block;margin-top:4px;background:var(--app-tint);color:var(--app-muted);padding:0 5px;border-radius:4px;font-size:12px}.mini{white-space:nowrap}.member{background:var(--app-tint);border-color:var(--app-line);display:block;width:100%;text-align:left}.member .muted{margin-top:5px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:7px}.grid>*{min-height:64px;display:grid;align-content:start;justify-items:center;gap:4px;padding:5px 0;font-size:12px;text-align:center;white-space:nowrap}.grid-icon{display:inline-grid;position:relative;place-items:center;width:30px;height:24px}.count{position:absolute;top:-4px;left:23px;min-width:15px;background:var(--app-tint);color:var(--app-muted);border-radius:9px;padding:0 3px;font-size:10px;line-height:15px}.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0;border:1px solid var(--app-line);border-radius:7px}.numbers a{display:grid;justify-items:center;gap:1px;padding:6px 2px;font-size:12px}.numbers a+a{border-left:1px solid var(--app-line)}.numbers strong{font-size:18px;color:var(--app-muted)}.list{margin-top:5px}.list button,.list a{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;text-align:left;padding:6px 0}.list>*+*{border-top:1px solid var(--app-line)}.list .icon{width:17px;height:17px}.list span:last-child{margin-left:auto;color:var(--app-muted)}.check-in-card{cursor:pointer}.check-in-card .check-in-head+.check-in-head{margin-top:3px}nav{position:fixed;bottom:0;z-index:2;width:min(100%,460px);display:flex;background:var(--app-card);border-top:1px solid var(--app-line);padding:7px 9px calc(7px + env(safe-area-inset-bottom))}nav a{flex:1;text-align:center;display:grid;gap:3px;padding:7px 3px;border-radius:12px;font-size:12px;line-height:normal;color:var(--app-ink)}nav span{font-size:21px;line-height:1}nav [aria-current]{color:var(--app-muted);background:var(--app-tint);font-weight:700}
+.list button:hover,.grid button:hover,.numbers a:hover{background:var(--app-page)}
+button:active,.numbers a:active{filter:brightness(.95)}
+.profile-note{margin:0 0 10px;color:var(--muted);font-size:13px}
+.record-detail{white-space:pre-wrap;overflow-wrap:anywhere}
+.inline-action{margin-top:8px;text-align:left}
+.member .muted{display:block}
+dialog{width:min(calc(100% - 26px),390px);max-height:80dvh;overflow:auto;border:0;border-radius:11px;padding:15px;color:inherit}dialog::backdrop{background:rgb(46 35 28 / 0.467)}dialog .head{margin-bottom:9px}dialog .head button{font-size:21px}.record{padding:8px 0;border-top:1px solid var(--app-line)}.record:first-child{border-top:0}.record p{margin-top:2px}.form{display:grid;gap:9px}.form label{display:grid;gap:4px}.form input:not([type=checkbox]),.form textarea{border:1px solid var(--app-line);border-radius:7px;padding:7px 9px;width:100%}.primary{padding:8px 12px;border-radius:7px;background:var(--app-action);color:white;font-weight:650}.actions{flex-wrap:wrap;margin-top:9px}.filters{display:flex;gap:4px;overflow:auto;padding:4px 0 9px}.filters button{padding:5px 7px;background:var(--app-tint);border-radius:5px;white-space:nowrap}.filters [aria-pressed=true]{background:var(--app-action);color:white}.block .empty{padding:10px 0}
+</style>
+<link rel="stylesheet" href="assets/app-ui.css">
+<style>
+[data-page="profile"] .shell,
+[data-page="profile"] .shell > header {background:var(--app-card)}
+[data-page="profile"] .block {padding:10px 12px;margin-bottom:8px;border:1px solid var(--app-line);border-radius:5px;box-shadow:none}
+[data-page="profile"] .numbers {margin:8px 0;border-radius:3px}
+[data-page="profile"] .numbers a {padding:5px 2px}
+.core-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}
+.core-actions button {display:grid;justify-items:center;align-content:center;gap:5px;min-height:57px;padding:3px 0;font-size:13px}
+.core-actions button+button {border-left:1px solid var(--app-line)}
+.sign-row {min-height:42px;justify-content:flex-start;border-top:1px solid var(--app-line);padding-top:6px}
+.sign-row .muted {margin-left:auto}
+.meibei-row {display:flex;justify-content:space-between;text-decoration:none}
+.sign-button {padding:4px 9px;border:1px solid var(--app-line-strong);border-radius:4px;font-size:12px}
+.sign-button:disabled {color:var(--app-muted);border-color:var(--app-line)}
+.inline-status:not(:empty) {margin-top:5px}
+.support-entry {display:flex;width:100%;min-height:47px;align-items:center;justify-content:space-between;text-align:left}
+.support-entry span:first-child {display:flex;align-items:center;gap:8px}
+.member-badge{display:inline-block;margin-bottom:3px;padding:2px 7px;border:1px solid var(--app-line-strong);border-radius:4px;color:var(--app-muted);font-size:12px}
+.promotion-entry{min-height:52px}
+.promotion-entry .muted{margin-left:auto;text-align:right;font-size:12px}
+</style>
+<link rel="stylesheet" href="assets/beauty-theme.css">
+<div class="shell">
+  <header><strong>我的</strong><button data-open="settings" aria-label="设置" id="setting"></button></header>
+  <main id="page"></main>
+  <nav aria-label="底部导航" data-app-nav></nav>
+</div>
+<dialog id="dialog"><div class="head"><h2 id="dialog-title"></h2><form method="dialog"><button aria-label="关闭">×</button></form></div><div id="dialog-body"></div></dialog>
+<script src="assets/points-account.js"></script>
+<script src="assets/check-in-view.js"></script>
+<script src="assets/app-nav.js"></script>
+<script src="assets/booking-records.js"></script>
+<script src="assets/red-packets.js"></script>
+<script src="assets/retail-catalog.js"></script>
+<script src="assets/meibei-account.js"></script>
+<script src="assets/promotion-demo.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const points=window.PointsAccount, checkIn=window.CheckInView;
+window.AppNav.draw('account');
+const paths={
+ user:'<circle cx="12" cy="8" r="3"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/>',
+ settings:'<path d="m10 3 .6 2.4a7 7 0 0 1 2.8 0L14 3l2 .9-.6 2.4a7 7 0 0 1 2 2l2.4-.6.9 2-2.4.6a7 7 0 0 1 0 2.8l2.4.6-.9 2-2.4-.6a7 7 0 0 1-2 2l.6 2.4-2 .9-.6-2.4a7 7 0 0 1-2.8 0L10 21l-2-.9.6-2.4a7 7 0 0 1-2-2l-2.4.6-.9-2 2.4-.6a7 7 0 0 1 0-2.8L3.3 10l.9-2 2.4.6a7 7 0 0 1 2-2L8 4Z"/><circle cx="12" cy="12" r="2.6"/>',
+ find:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/>',
+ chat:'<path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-6 4v-4a1 1 0 0 1-1-1V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8m-8 4h5"/>',
+ calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-12 5h2m4 0h2"/>',
+ wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 9h18m-6 5h3"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+ ticket:'<path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4Z"/><path d="M14 8v8" stroke-dasharray="1.5 2"/>',
+ refund:'<path d="M8 7H4v-4m.5 4.5A8 8 0 1 1 4 15m5-4h6m-3-3v6"/>',
+ file:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/>',
+ bell:'<path d="M6 10a6 6 0 0 1 12 0v4l2 3H4l2-3zm4 10h4"/>',
+ heart:'<path d="M12 20s-8-4.6-8-10a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.4-8 10-8 10Z"/>',
+ star:'<path d="m12 3 2.7 5.6 6.2.9-4.4 4.4 1 6.1-5.5-2.9-5.5 2.9 1-6.1-4.4-4.4 6.2-.9Z"/>',
+ search:'<circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5"/>'
+};
+const icon=name=>`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function read(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
+let person=read('meili-profile',{name:'许知宁',notification:true});
+let signing=false;
+let orderTab='全部';
+const promotion=window.PromotionDemo;
+const previewMember=new URLSearchParams(location.search).get('preview')==='member';
+const level=previewMember?'普通会员':promotion.memberLevel;
+const promotionLink='promotion.html'+(previewMember?'?preview=member':'');
+const orderNames=['待付款','待预约','待使用','退款售后'];
+const projectNames={1:'面部年轻化咨询',4:'肩颈舒缓护理',7:'水光针补水',8:'清洁焕肤管理',9:'光子嫩肤',10:'果酸焕肤'};
+const link=(label,url,style='link')=>`<a href="${url}" class="${style}">${label}</a>`;
+const coreAction=(label,symbol,route)=>`<button data-open="${route}">${icon(symbol)}<span>${label}</span></button>`;
+const open=(label,id,style='link')=>`<button class="${style}" data-open="${id}">${label}</button>`;
+const section=(title,body,action='')=>`<section class="block"><div class="head"><h2>${title}</h2>${action}</div>${body}</section>`;
+const urlForCommunity=tab=>'community.html?'+new URLSearchParams({profile:tab});
+const records=(items,empty)=>items.length?items.join(''):`<p class="muted empty">${empty}</p>`;
+const entry=(title,body,detail='')=>`<article class="record"><h3>${esc(title)}</h3><p class="muted">${esc(body)}</p>${detail}</article>`;
+function orders(){
+ const bookings=window.BookingRecords.all();
+ const activities=window.BookingRecords.activities();
+ const used=new Set(bookings.filter(b=>b.status!=='已取消').map(b=>b.benefit));
+ return {bookings,activities,rows:[
+  [],
+  activities.map(a=>a.order).filter(o=>o&&!used.has(o.number)),
+  bookings.filter(b=>b.status==='预约成功'),
+  bookings.filter(b=>b.status==='已取消')
+ ]};
+}
+function render(feedback=''){
+ const account=points.get(), current=points.progress(account,account.day);
+ const coupons=window.RedPackets.careCoupons(account.day).filter(coupon=>coupon.status==='可使用');
+ const packets=window.RedPackets.all(account.day).filter(packet=>packet.status==='可使用').length;
+ const meibei=window.MeibeiAccount.get().balance;
+ const promotionState=promotion.get(),earnings=promotion.amounts(promotionState);
+ const promotionText=previewMember?(promotionState.applied?'申请审核中':'申请成为推广员'):
+  promotion.rank+(earnings.pending?' · 待结算 '+promotion.money(earnings.pending):' · 可提现 '+promotion.money(earnings.available));
+ $('setting').innerHTML=icon('settings');
+ $('page').innerHTML=`
+  <section class="identity" aria-label="个人信息">
+    <button class="avatar" data-open="edit" aria-label="编辑医美会员资料">${icon('user')}</button>
+    <div><h1>${esc(person.name)}</h1><button class="member-badge" data-open="membership">${level}</button><div class="muted">会员 ID 1002186</div></div>
+    ${open('编辑资料','edit','link mini')}
+  </section>
+  ${section('订单与预约',`<div class="core-actions">
+    ${coreAction('我的预约','calendar','appointments')}
+    ${coreAction('全部订单','file','orders')}
+    ${coreAction('退款售后','refund','order-3')}
+  </div>`)}
+  <a class="block support-entry promotion-entry" href="${promotionLink}"><strong>推广中心</strong><span class="muted">${promotionText}</span><span aria-hidden="true">〉</span></a>
+  ${section('我的优惠',`<div class="numbers">
+    <a href="coupons.html?from=profile"><strong>${packets}</strong>红包</a>
+    <a href="points-benefits.html?back=profile.html#coupons"><strong>${coupons.length}</strong>优惠券</a>
+    <a href="points-benefits.html?back=profile.html#history"><strong>${account.balance}</strong>积分</a>
+  </div><a class="row sign-row meibei-row" href="meibei.html"><span>我的美贝</span><span><strong>${meibei}</strong> 美贝　〉</span></a><div class="row sign-row"><a class="link" href="check-in.html">每日签到</a><span class="muted">${current.entry?'今日已签到':'今日 +'+current.reward+' 积分'}</span><button class="sign-button" data-action="daily-check-in" ${current.entry?'disabled':''}>${current.entry?'已签到':'签到'}</button></div><p id="account-check-in-feedback" class="inline-status muted" role="status"></p>`)}
+  <button class="block support-entry" data-open="support"><span>${icon('chat')}在线客服</span><span aria-hidden="true">〉</span></button>
+ `;
+ $('account-check-in-feedback').textContent=feedback;
+}
+function show(title,body){
+ $('dialog-title').textContent=title;
+ $('dialog-body').innerHTML=body;
+ if(!$('dialog').open)$('dialog').showModal();
+}
+function orderList(tab=orderTab){
+ orderTab=tab;
+ const previous=tab==='全部'?'profile.html#orders':'profile.html#orders-'+orderNames.indexOf(tab);
+ const fromOrder=path=>window.AppNav.withReturn(path,previous);
+ const data=orders();
+ const filters=['全部',...orderNames];
+ const displayed=tab==='全部'?data.rows.flatMap((items,i)=>items.map(item=>[i,item])):data.rows[orderNames.indexOf(tab)].map(item=>[orderNames.indexOf(tab),item]);
+ const list=displayed.map(([type,item])=>entry(item.projectName||(typeof item.project==='string'?item.project:projectNames[item.project]||'医美服务权益'),`${type===3&&item.refundStatus?item.refundStatus:orderNames[type]} · ${item.number}${item.time?' · '+item.time:''}`,item.number.startsWith('YY')?`<div class="inline-action">${link('查看预约详情',fromOrder(window.BookingRecords.link(item.number)))}</div>`:`<div class="inline-action">${link('查看已购权益',fromOrder('activity.html?'+new URLSearchParams({page:'rights',kind:item.type,project:item.project,city:item.city})))}</div>`));
+ if(tab==='全部')list.push(...data.bookings.filter(item=>['待门店确认','已完成'].includes(item.status)).map(item=>entry(item.project,`${item.status} · ${item.number} · ${item.time}`,link('查看预约详情',fromOrder(window.BookingRecords.link(item.number))))));
+ if(['全部','退款售后','待付款'].includes(tab)){
+  const shop=points.get();
+  const visible=shop.shopOrders.filter(item=>tab==='全部'||(tab==='退款售后'?points.isShopAfterSale(item):item.status===tab));
+  list.unshift(...visible.map(item=>{
+   const reviewCount=shop.shopReviews.filter(review=>review.number===item.number).length;
+   const label=item.status==='已完成'&&reviewCount<item.lines.length?'待评价':item.status;
+   return entry(item.lines.map(row=>row.name).join('、'),`商城商品 · ${label} · ${item.number}`,`<div class="inline-action">${link('查看商品订单',fromOrder('points.html#order='+encodeURIComponent(item.number)))}</div>`);
+  }));
+ }
+ if(tab==='全部')list.unshift(...window.RetailCatalog.listOrders().map(item=>entry(item.name,`商品 · ${item.status} · ${item.number} · ¥${item.amount}`,`<div class="inline-action">${link('查看商品订单',fromOrder(window.RetailCatalog.orderLink(item.number)))}</div>`)));
+ show('我的订单',`<p class="inline-action">${tab==='退款售后'?link('查看商城售后',fromOrder('points.html#after-sales')):link('查看商城订单',fromOrder('points.html#orders'))}　${link('我的评价',fromOrder('points.html#reviews'))}</p><div class="filters">${filters.map((name,i)=>`<button data-open="order-tab-${i}" aria-pressed="${tab===name}">${name}</button>`).join('')}</div>`+records(list,'暂无订单。'));
+}
+function appointmentList(){
+ const list=orders().bookings.map(b=>entry(b.project||'项目预约',`${b.status} · ${b.store||b.city||'待门店确认'}`,`<p class="muted">${esc(b.doctor||'医生待安排')} · ${esc(b.time||'时间待确认')}</p><p class="muted">预约号 ${esc(b.number)}</p><div class="inline-action">${link('查看预约详情',window.AppNav.withReturn(window.BookingRecords.link(b.number),'profile.html#appointments'))}</div>`));
+ show('我的预约',records(list,'暂无预约。')+`<div class="actions">${link('查看医美项目',window.AppNav.withReturn('projects.html','profile.html#appointments'),'primary')}</div>`);
+}
+function activityHistory(kind){
+ const data=orders().activities;
+ const definitions={
+ cut:['砍价记录',a=>a.helpers?.length,a=>`已收到 ${a.helpers.length} 次好友助力`],
+ group:['拼团记录',a=>a.group,a=>`当前 ${a.group.members?.length||0} 人参团`],
+ help:['活动助力记录',a=>a.helpers?.length,a=>a.helpers.map(h=>h.name+' ¥'+h.amount).join(' · ')]
+ };
+ const [title,visible,content]=definitions[kind];
+ show(title,records(data.filter(visible).map(a=>entry(title,content(a))),'暂无活动记录。'));
+}
+function recoveryView(){
+ const notes=read('meili-recovery-journal',[]);
+ const list=records(notes.map(note=>entry(note.project,note.date,`<p class="record-detail">${esc(note.note)}</p>`)),'暂无术后记录。');
+ return list+`<form class="form record" data-form="recovery"><label>医美项目<input name="project" required maxlength="30" placeholder="例如：光子嫩肤"></label><label>记录日期<input type="date" name="date" value="${points.dayKey()}" max="${points.dayKey()}" required></label><label>我的护理记录<textarea name="note" required maxlength="300" rows="3" placeholder="记录皮肤感受或复诊问题"></textarea></label><button class="primary">保存术后日记</button><p class="muted">记录仅保存在本地原型。</p></form>`;
+}
+function handle(route){
+ if(route.startsWith('order-tab-')){orderList(['全部',...orderNames][Number(route.slice(10))]);return}
+ if(route.startsWith('order-')){orderList(orderNames[Number(route.slice(6))]);return}
+ if(route==='orders'){orderList('全部');return}
+ if(route==='appointments'){appointmentList();return}
+ if(['cut','group','help'].includes(route)){activityHistory(route);return}
+ if(['publish','diary','comments','likes','saved','following','followers','drafts'].includes(route)){location.href=urlForCommunity(route);return}
+ const titles={
+  edit:['编辑医美会员资料',`<form class="form" data-form="profile"><label>昵称<input name="nickname" required maxlength="24" value="${esc(person.name)}"></label><p class="muted">昵称用于预约和社区。</p><button class="primary">保存资料</button></form>`],
+  membership:['会员中心',`<h3>${level}</h3><p class="muted">项目优惠 · 积分加速 · 优先预约</p><div class="actions">${link('查看护理礼包','prototype.html#member-gift','primary')}${link('查看会员红包','coupons.html?from=profile')}</div>`],
+  settings:['设置',`<form class="form" data-form="settings"><label><span><input name="notification" type="checkbox" ${person.notification?'checked':''}> 接收到店面诊、术后护理和复诊提醒</span></label><button class="primary">保存设置</button></form>`],
+  files:['医美档案',records(orders().bookings.filter(b=>b.status==='已完成').map(b=>entry(b.project,b.time)),'暂无已完成项目。')],
+  recovery:['术后日记',recoveryView()],
+  reminders:['术后提醒',`<p class="profile-note">${person.notification?'复诊提醒已开启。':'复诊提醒已关闭。'}</p>${open('管理提醒','settings','primary')}`],
+  skin:['AI 测肤','<p class="profile-note">在线测肤暂不可用。可到店做皮肤评估。</p>'+link('查看皮肤管理项目','projects.html#skin','primary')],
+  plan:['个人变美方案','<p class="profile-note">暂无面诊方案。</p>'+open('查看面诊预约','appointments','primary')],
+  'care-calendar':['护肤日历',records(orders().bookings.filter(b=>b.status==='预约成功').map(b=>entry(b.time,b.project+' · '+(b.store||'待安排门店'))),'暂无护理安排。')],
+  browsing:['浏览历史',records(read('meili-project-history',[]).map(item=>entry(item.name,'医美项目',`<div class="inline-action">${link('查看项目详情','activity.html?'+new URLSearchParams({project:item.id,city:item.city}))}</div>`)),'暂无浏览记录。')],
+  'search-history':['搜索历史',records([...read('meili-project-search',[]).map(word=>entry(word,'医美项目搜索')),...(read('beauty-community-v1',{}).history||[]).map(word=>entry(word,'医美社区搜索'))],'暂无搜索记录。')],
+  support:['在线客服','<form class="form" data-form="support"><label>咨询内容<textarea name="message" required maxlength="300" rows="3" placeholder="例如：如何改约？"></textarea></label><button class="primary">发送</button></form>'],
+  feedback:['意见反馈','<form class="form" data-form="feedback"><label>建议内容<textarea name="message" required maxlength="300" rows="3" placeholder="写下你的建议"></textarea></label><button class="primary">提交反馈</button></form>']
+ };
+ if(titles[route])show(...titles[route]);
+}
+document.addEventListener('click',async event=>{
+ const target=event.target.closest('[data-open],[data-action="daily-check-in"]');
+ if(!target)return;
+ if(target.dataset.open){handle(target.dataset.open);return}
+ if(target.disabled||signing)return;
+ signing=true;target.disabled=true;
+ try{render(checkIn.resultMessage(await points.checkIn()))}
+ catch{render('签到未写入，请重试。')}
+ finally{signing=false}
+});
+$('dialog').addEventListener('submit',event=>{
+ const form=event.target, type=form.dataset.form;
+ if(!type)return;
+ event.preventDefault();
+ const fields=new FormData(form);
+ try{
+  if(type==='profile'||type==='settings'){
+   const nickname=fields.get('nickname')?.trim();
+   if(type==='profile'&&!nickname)return;
+   const next=type==='profile'?{...person,name:nickname}:{...person,notification:fields.has('notification')};
+   localStorage.setItem('meili-profile',JSON.stringify(next));
+   person=next;render();show('已保存',type==='settings'?'<p>到店及复诊提醒偏好已更新。</p>':'<p>医美会员资料已更新。</p>');
+  }else if(type==='recovery'){
+   const project=fields.get('project')?.trim(),date=fields.get('date'),note=fields.get('note')?.trim();
+   if(!project||!date||date>points.dayKey()||!note)return;
+   const notes=read('meili-recovery-journal',[]);
+   notes.unshift({project,date,note});
+   localStorage.setItem('meili-recovery-journal',JSON.stringify(notes));
+   show('术后日记','<p class="profile-note" role="status">术后记录已保存。</p>'+recoveryView());
+  }else{
+   const message=fields.get('message')?.trim();if(!message)return;
+   const entries=read('meili-profile-messages',[]);
+   entries.unshift({type,message,day:points.dayKey()});
+   localStorage.setItem('meili-profile-messages',JSON.stringify(entries));
+   show(type==='support'?'咨询已记录':'反馈已记录','<p class="muted">已保存到本地演示记录。</p>');
+  }
+ }catch{show('保存失败','<p>请重试。</p>')}
+});
+window.addEventListener('storage',event=>{if(event.key===points.key||event.key===promotion.key||event.key?.startsWith('booking:')||[window.MeibeiAccount.communityKey,window.MeibeiAccount.cashoutKey].includes(event.key))render()});
+window.addEventListener('pageshow',event=>{if(event.persisted)render()});
+function openRelatedSection(){
+ if(location.hash==='#appointments')appointmentList();
+ if(location.hash==='#orders')orderList('全部');
+ const filter=location.hash.match(/^#orders-([0-3])$/);
+ if(filter)orderList(orderNames[Number(filter[1])]);
+}
+window.addEventListener('hashchange',openRelatedSection);
+$('dialog').addEventListener('close',()=>{if(location.hash==='#appointments'||/^#orders(?:-[0-3])?$/.test(location.hash))window.history.replaceState(null,'',location.href.split('#')[0])});
+render();
+openRelatedSection();
+</script>
+</html>

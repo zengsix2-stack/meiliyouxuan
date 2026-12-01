@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-CN" data-page="booking"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>预约 · 美丽优选</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--app-tint);color:var(--app-ink);font:15px/1.55 system-ui,"PingFang SC",sans-serif}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--app-action);outline-offset:2px}.shell{max-width:460px;margin:auto;min-height:100dvh;background:var(--app-page);padding-bottom:calc(90px + env(safe-area-inset-bottom))}header,footer{background:var(--app-card);display:flex;align-items:center;gap:10px;z-index:2}header{position:sticky;top:0;min-height:56px;padding:0 14px;display:grid;grid-template-columns:1fr auto 1fr;border-bottom:1px solid var(--app-line)}header button:last-child{justify-self:end}header button:first-child{justify-self:start}header strong{font-size:16px}footer{position:fixed;bottom:0;width:min(100%,460px);min-height:68px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--app-line)}footer .primary{flex:1}main{padding:12px 14px}.card{background:white;border:1px solid var(--app-line);border-radius:10px;margin-bottom:10px;padding:14px}.head,.line,.media{display:flex;align-items:center;gap:10px}.head,.line{justify-content:space-between}.head{margin-bottom:10px}h2,h3,p{margin:0}h2{font-size:16px}h3{font-size:15px}.muted{font-size:13px;color:var(--app-muted)}.gold{color:var(--app-muted)}.placeholder{display:grid;place-items:center;flex:none;width:66px;height:58px;border-radius:6px;background:var(--app-tint);color:var(--app-muted);font-size:12px}.media .price{margin-left:auto;white-space:nowrap}.link{border:0;background:none;color:var(--app-muted);padding:7px 0;text-decoration:underline;text-underline-offset:3px}.primary,.secondary{border:1px solid var(--app-line-strong);border-radius:8px;padding:11px 14px;font-weight:650}.primary{background:var(--app-gold);color:var(--app-ink)}.secondary{background:white;color:var(--app-muted)}.days{display:flex;overflow:auto;gap:7px;padding:2px 2px 5px}.days button,.times button{border:1px solid var(--app-line);background:var(--app-card);border-radius:7px;padding:8px;white-space:nowrap}.days button{min-width:67px;display:grid;gap:2px}.days button[aria-pressed=true],.times button[aria-pressed=true]{border-color:var(--app-line-strong);background:var(--app-tint);color:var(--app-muted)}.times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.times button{padding-inline:3px}.times small{display:block}.fields{display:grid;gap:9px}.fields label{display:grid;gap:4px}input:not([type=checkbox]),textarea,select{width:100%;padding:8px;border:1px solid var(--app-line);border-radius:7px;background:white}textarea{resize:vertical}.agree{display:flex;gap:7px;align-items:flex-start;margin-top:10px}.agree input{margin-top:5px;accent-color:#6a6a6a}.line{padding:4px 0}.total{border-top:1px solid var(--app-line);margin-top:5px;padding-top:8px}.status{background:var(--app-tint);border-radius:8px;padding:12px;margin-bottom:10px}.status strong{display:block;font-size:19px}dialog{width:min(calc(100% - 28px),390px);border:0;border-radius:10px;padding:16px;color:inherit}dialog::backdrop{background:rgb(46 35 28 / 0.467)}dialog button.option{display:block;width:100%;text-align:left;margin:7px 0}
+.booking-status{border-color:var(--app-line)}.state-icon{display:inline-grid;place-items:center;width:29px;height:29px;border-radius:50%;background:var(--app-tint);color:var(--app-muted)}.details-data{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--app-line);font-size:13px}.details-data dt{color:var(--app-muted)}.details-data dd{margin:0;text-align:right}.detail-media{align-items:flex-start}.detail-media .placeholder{width:74px;height:68px;border-radius:6px;flex:none}.detail-media .link{text-align:left;padding:4px 0}.arrival{margin:0 0 8px;padding-left:19px;color:var(--app-muted);font-size:13px}.arrival li+li{margin-top:5px}.qr{display:block;width:168px;height:168px;image-rendering:pixelated;margin:12px auto;padding:10px;background:var(--app-card)}.dialog-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+footer:has(.booking-hint){flex-wrap:wrap}footer .booking-hint{order:2;width:100%;color:var(--app-muted);font-size:13px;margin-top:-4px}footer .booking-hint:empty{display:none}.shell:has(.booking-hint){padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+</style>
+<link rel="stylesheet" href="assets/app-ui.css">
+<link rel="stylesheet" href="assets/beauty-theme.css">
+<div class="shell"><header><button class="link" id="back">返回</button><strong id="title"></strong><button class="link" id="help">客服</button></header><main id="page"></main><footer id="footer"></footer></div>
+<dialog id="dialog"><div class="head"><h2 id="dialogTitle"></h2><form method="dialog"><button class="link">关闭</button></form></div><div id="dialogContent"></div></dialog>
+<script src="assets/app-media.js"></script>
+<script src="assets/app-nav.js"></script>
+<script src="assets/booking-records.js"></script>
+<script src="assets/beauty-venues.js"></script>
+<script src="assets/project-pricing.js"></script>
+<script src="assets/points-account.js"></script>
+<script src="assets/red-packets.js"></script>
+<script>
+const q=new URLSearchParams(location.search);
+const bookings=window.BookingRecords,packets=window.RedPackets;
+const confirmHours=2;
+const savedNumber=q.get('record')||new URLSearchParams(location.hash.slice(1)).get('record');
+const saved=bookings.read(savedNumber);
+const flowDemo=!savedNumber&&q.get('demo')==='1';
+const venues=window.BeautyVenues;
+const storeId=saved?.storeId??(Number(q.get('store'))||0);
+const city=saved?.city||(['杭州','上海','成都'].includes(q.get('city'))?q.get('city'):'杭州');
+const venue=venues.get(storeId);
+const store=venue.name;
+const venueAddress=item=>city+' · '+item.area+' · 云庭广场 3 层（示例）';
+const address=venueAddress(venue);
+const source=saved?.source||(saved ? (saved.scope?.startsWith('仅限'+city)?'home':'store') : q.get('source')==='home'?'home':'store');
+const cityBooking=source==='home';
+const salon=!cityBooking&&venue.type==='美容院';
+const salonProjects=[4,6];
+const medicalVenues=venues.entries.filter(item=>item.type==='医美机构');
+const scope=saved?.scope||(cityBooking?`仅限${city}入驻并提供本项目的医美机构使用。`:`仅限${store}使用。`);
+const projects=venues.projects;
+const doctors=[['林医生','主治医师','皮肤管理、面部年轻化'],['周医生','主治医师','皮肤评估、抗衰咨询']];
+const savedProject=projects.findIndex(project=>project[0]===(saved?.project==='日常清洁护理'?'基础清洁护理':saved?.project));
+const requestedProject=saved?.projectId??(savedProject>=0?savedProject:Number(q.get('project')));
+const projectId=salon&&!saved&&!salonProjects.includes(requestedProject)?6:requestedProject;
+const requestedBenefit=saved?.benefit||q.get('benefit');
+let entitlement=null;
+if(requestedBenefit){
+ try{
+  const order=bookings.activity('meili-activity-'+city+'-'+projectId)?.order;
+  if(order?.number===requestedBenefit&&order.createdAt+30*86400000>Date.now())entitlement=order;
+ }catch{}
+}
+const usedBooking=!saved&&entitlement?window.BookingRecords.activeForBenefit(entitlement.number):null;
+const state={project:projects[projectId]&&(cityBooking||venue.projectIds.includes(projectId)||saved)?projectId:0,doctor:saved?.doctorId??(saved?.doctor==='周医生'||q.get('doctor')==='1'?1:0),day:null,time:'',name:'',phone:'',note:'',agree:false};
+const chinaTime={timeZone:'Asia/Shanghai'};
+const isoDay=d=>new Intl.DateTimeFormat('sv-SE',{...chinaTime,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+const today=new Date(isoDay(new Date())+'T12:00:00+08:00');
+const dates=Array.from({length:7},(_,i)=>new Date(today.getTime()+(i+1)*86400000));
+const times=['10:00','11:00','13:30','14:30','16:00','18:00'];
+const full=(day,time)=>day===null||day===2||(times.indexOf(time)+day)%4===1;
+let step=saved?'done':'form',record=saved;
+const $=id=>document.getElementById(id);
+const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eligibleVenues=()=>medicalVenues.filter(item=>item.projectIds.includes(state.project));
+let selectedStore=cityBooking?(saved?.store||q.has('store')?eligibleVenues().find(item=>item.id===storeId)?.id??null:null):storeId;
+const selectedVenue=()=>selectedStore===null?null:venues.get(selectedStore);
+const availableOffers=()=>entitlement?[]:packets.bookingOffers().filter(offer=>packets.matches(offer,selectedVenue(),state.project));
+const requestedOffer=packets.selection(q);
+let offerId=availableOffers().some(offer=>offer.id===requestedOffer.id)?requestedOffer.id:'';
+const selectedOffer=()=>availableOffers().find(offer=>offer.id===offerId);
+let paying=false;
+const pricing=window.ProjectPricing;
+const standard=()=>projects[state.project][3];
+const promotion=()=>pricing.promotionFor(state.project);
+const total=()=>entitlement?0:standard()-(selectedOffer()?.amount||0);
+if(saved){
+ const legacyDate=saved.time?.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
+ const key=saved.scheduleDay||(legacyDate?legacyDate.slice(1).map(n=>n.padStart(2,'0')).join('-'):'');
+ const index=dates.findIndex(date=>isoDay(date)===key);
+ record.scheduleDay=key;
+ record.scheduleTime=saved.scheduleTime||saved.time?.match(/\d{2}:\d{2}$/)?.[0]||'';
+ state.day=index>=0?index:null;
+ state.time=record.scheduleTime;
+}
+const phoneNumber=()=>state.phone.normalize('NFKC').replace(/[\s-]/g,'').replace(/^\+86(?=1\d{10}$)/,'');
+const missing=()=>[
+ state.day===null?'请选择预约日期':'',
+ !times.includes(state.time)||full(state.day,state.time)?'请选择可预约时段':'',
+ !state.name.trim()?'请填写姓名':'',
+ !/^1\d{10}$/.test(phoneNumber())?'请填写有效的 11 位手机号':'',
+ !state.agree?'请勾选同意隐私政策':''
+].filter((message,index)=>message&&(index!==1||state.day!==null)).concat(cityBooking&&selectedStore===null?['请选择到店机构']:[]);
+const valid=()=>!paying&&missing().length===0&&(!requestedBenefit||Boolean(entitlement))&&!usedBooking;
+const short=d=>d.toLocaleDateString('zh-CN',{...chinaTime,month:'numeric',day:'numeric'});
+const weekday=d=>d.toLocaleDateString('zh-CN',{...chinaTime,weekday:'short'});
+const dateLabel=()=>{const d=dates[state.day];return d?d.toLocaleDateString('zh-CN',{...chinaTime,year:'numeric',month:'long',day:'numeric',weekday:'long'})+' '+state.time:''};
+const projectCard=()=>{const [name,category,duration]=projects[state.project];const price=record?.amount??entitlement?.price??standard();return `<div class="media">${AppMedia.photo(AppMedia.service(state.project),'','photo-thumb')}<div><h3>${name}</h3><p class="muted">${category} · ${duration} 分钟</p></div><strong class="price gold">¥${price}</strong></div>`};
+const doctorCard=()=>{const [name,role,skill]=doctors[state.doctor];return `<div class="media">${AppMedia.photo(AppMedia.doctor(state.doctor),'','photo-thumb')}<div><h3>${name} · ${role}</h3><p class="muted">擅长 ${skill}</p></div></div>`};
+const card=(title,body,action='')=>`<section class="card"><div class="head"><h2>${title}</h2>${action}</div>${body}</section>`;
+const fees=label=>{
+ const original=pricing.original(state.project,standard());
+ const offer=selectedOffer();
+ return `<div class="line"><span>项目原价</span><span>¥${original}</span></div><div class="line"><span>优惠金额</span><span>¥${Math.max(0,original-standard())}</span></div>${offer?`<div class="line"><span>${offer.kind==='coupon'?'护理券抵扣':'红包抵扣'}</span><span>−¥${offer.amount}</span></div>`:''}<div class="line total"><strong>${label}</strong><strong class="gold">¥${total()}</strong></div>`;
+};
+function blockedBenefit(){
+ if(savedNumber&&!saved)return card('预约记录不可用','<p class="muted">请返回「我的预约」查看此浏览器中的预约记录。</p>');
+ if(usedBooking)return card('已使用权益',`<p class="muted">这笔权益已有预约，请前往详情查看或改约。</p><a class="link" href="${window.AppNav.withReturn(bookings.link(usedBooking.number),exitTarget())}">查看预约详情</a>`);
+ if(requestedBenefit&&!entitlement)return card('权益不可用','<p class="muted">这笔权益可能已过期或记录已失效。请返回优惠权益页查看。</p>');
+ const deal=promotion();
+ if(!entitlement&&deal){
+  const link='activity.html?'+new URLSearchParams({page:deal.kind,kind:deal.kind,city,project:state.project});
+  return card('仅限'+deal.label,`<p class="muted">完成活动并获得项目权益后即可预约。</p><a class="link" href="${link}">前往${deal.label}</a>`);
+ }
+ return '';
+}
+const serviceNote=salon?'护理项目以门店服务说明为准。':'方案与适用性以医生面诊为准。';
+const rules=`<p class="muted">提前 10 分钟到店。改约或取消须提前 24 小时联系门店（示例）。${serviceNote}</p>`;
+const choice=(type,label)=>`<button class="link" data-action="${type}">${label}</button>`;
+function offerView(){
+ const offers=availableOffers();
+ const options=offers.length?`<div class="days"><button data-offer="" aria-pressed="${!offerId}">不使用</button>${offers.map(offer=>`<button data-offer="${escape(offer.id)}" aria-pressed="${offer.id===offerId}">${escape(offer.title)}<small>满 ¥${offer.minimum} 减 ¥${offer.amount}</small></button>`).join('')}</div>`:'<p class="muted">暂无可用优惠。</p>';
+ const unavailable=requestedOffer.id&&!offers.some(offer=>offer.id===requestedOffer.id);
+ return card('优惠',`${unavailable?`<p class="muted">所选${requestedOffer.label}在此项目暂不可用。</p>`:''}${options}${offers.length?'<p class="muted">红包、护理券限选 1 张。</p>':''}`);
+}
+function formView(){
+ const days=dates.map((d,i)=>`<button data-day="${i}" aria-pressed="${i===state.day}" ${i===2?'disabled':''}><strong>${short(d)}</strong><small>${weekday(d)}</small>${i===2?'<small>已约满</small>':''}</button>`).join('');
+ const slots=state.day===null?'<p class="muted">先选日期。</p>':`<div class="times">${times.map(time=>`<button data-time="${time}" aria-pressed="${time===state.time}" ${full(state.day,time)?'disabled':''}>${time}${full(state.day,time)?'<small>已约满</small>':''}</button>`).join('')}</div>`;
+ return card('已选项目',projectCard(),entitlement?'':choice('project','更换项目'))+
+ card('到店机构',`<p class="muted">${scope}</p>${cityBooking?`<div class="days">${eligibleVenues().map(({name,id})=>`<button data-store="${id}" aria-pressed="${selectedStore===id}">${name}</button>`).join('')}</div>`:''}`)+(!salon?card('选择医生',doctorCard(),choice('doctor','更换医生')):'')+card('预约日期',`<div class="days">${days}</div>`)+card('预约时间',slots)+
+ card('预约人信息',`<div class="fields"><label>姓名<input id="name" autocomplete="name" maxlength="30" value="${escape(state.name)}" required></label><label>联系电话<input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="22" value="${escape(state.phone)}" placeholder="11 位手机号" required></label><label>备注（选填）<textarea id="note" rows="2" maxlength="200">${escape(state.note)}</textarea></label></div>`)+
+ (!entitlement?offerView():'')+
+ card('费用预览',`<div class="fulfillment"><strong>到店机构</strong><p>${selectedVenue()?.name||'请先选择到店机构'}</p></div>`+(entitlement?`<p>已购权益 · 订单 ${entitlement.number}</p><p class="muted">无需再次支付。门店确认后可查看预约码。</p>`:fees('本次应付')+'<p class="muted">模拟支付后提交预约。确认后可查看预约码。</p>'))+card('预约须知',rules+`<label class="agree"><input type="checkbox" id="agree" ${state.agree?'checked':''}><span>我同意预约须知及隐私政策</span></label>`+choice('privacy','查看隐私说明'));
+}
+const cancelled=()=>record.status==='已取消';
+const refundStatus=()=>record.refundStatus||(!record.benefit&&cancelled()?'退款处理中':'');
+function storeRecord(next){
+ try{bookings.save(next);record=next;return true;}
+ catch{dialog('预约未能保存','<p>请检查浏览器存储后重试。</p>');return false;}
+}
+function changeRecord(change){
+ return bookings.exclusive(()=>{
+  if(!record)return false;
+  record=bookings.read(record.number)||record;
+  const next=change();
+  if(next)return storeRecord(next);
+  render();
+  return false;
+ });
+}
+function refreshStatus(){
+ if(record?.status==='待门店确认'&&record.confirmBy&&Date.now()>=record.confirmBy){
+  record=bookings.read(record.number)||record;
+ }
+}
+const pending=()=>record.status==='待门店确认';
+const completed=()=>record.status==='已完成';
+const canRedeem=()=>record.status==='预约成功'&&Boolean(record.store);
+const canModify=()=>{
+ if(cancelled()||completed()||!record.scheduleDay||!record.scheduleTime)return false;
+ return new Date(record.scheduleDay+'T'+record.scheduleTime+':00+08:00').getTime()-Date.now()>=86400000;
+};
+const canCancel=()=>pending()||canModify();
+const bookingDateTime=timestamp=>new Date(timestamp).toLocaleString('zh-CN',{...chinaTime,hour12:false});
+function bookingOutcome(){
+ if(cancelled()){
+  if(record.benefit)return card('权益状态','<p>已退回预约权益，有效期内可重新预约。</p>');
+  const refunded=refundStatus()==='已退款';
+  return card('退款进度',`<div class="booking-result"><div class="line"><strong>${refundStatus()}</strong><strong>¥${record.amount}</strong></div>
+    <p class="muted">${refunded?'实付款已原路退回（演示）。':'实付款将原路退回（演示）。'}</p>
+    ${record.packet||record.careCoupon?'<p class="muted">退款完成后返还仍在有效期内的优惠。</p>':''}</div>`,
+    refunded?'':choice('demo-refund','模拟退款到账'));
+ }
+ if(!completed())return '';
+ return card('核销记录',`<div class="booking-result"><div class="line"><span>核销门店</span><strong>${escape(record.store||store)}</strong></div>
+  ${record.completedAt?`<div class="line"><span>核销时间</span><span>${bookingDateTime(record.completedAt)}</span></div>`:''}</div>`);
+}
+const appointmentSummary=()=>`<div class="booking-dialog-summary"><strong>${escape(record.project)}</strong><p class="muted">${escape(record.store||city)} · ${escape(record.time)}</p></div>`;
+const detailMedia=(file,body)=>`<div class="media detail-media">${AppMedia.photo(file,'','photo-thumb')}<div>${body}</div></div>`;
+function details(){
+ const [name,category,duration]=projects[state.project];
+ const price=pricing.original(state.project,standard());
+ const applied=record.careCoupon||record.packet;
+ const [doctor,role,skill]=doctors[state.doctor];
+ const years=state.doctor===0?12:10;
+ const phase=cancelled()?'cancelled':completed()?'completed':pending()?'pending':'confirmed';
+ const statusText={
+  cancelled:record.cancelReason==='门店确认超时'?'门店确认超时，已自动取消。':'原预约时段已释放，预约码已失效。',
+  completed:'预约码已核销，本次服务已完成。',
+  pending:'门店确认后可查看预约码。',
+  confirmed:'门店已确认，请按预约时间到店。'
+ }[phase];
+ const statusTime=cancelled()&&record.cancelledAt?['取消时间',record.cancelledAt]:
+  completed()&&record.completedAt?['完成时间',record.completedAt]:
+  pending()&&record.confirmBy?['确认截止',record.confirmBy]:['提交时间',record.createdAt];
+ return `<section class="card booking-status" data-status="${phase}"><div class="head"><h2><span class="state-icon" aria-hidden="true">${cancelled()?'×':pending()?'◷':'✓'}</span> ${record.status}</h2></div><p class="muted">${statusText}</p>
+  <dl class="details-data"><dt>预约编号</dt><dd>${record.number}</dd><dt>${statusTime[0]}</dt><dd>${bookingDateTime(statusTime[1])}</dd></dl>
+  ${pending()?choice('demo-accept','模拟门店确认'):''}</section>`+bookingOutcome()+
+ card('预约项目',detailMedia(AppMedia.service(state.project),`<h3>${name}</h3><p class="muted">${category} · ${duration} 分钟</p><p class="muted">${projectIntro()}</p><strong class="gold">¥${price}</strong>`),choice('project-detail','项目详情'))+
+ (salon||cancelled()&&!record.doctor?'':cityBooking&&!record.store?card('预约医生','<p class="muted">待到店机构确认后安排。</p>'):card('预约医生',detailMedia(AppMedia.doctor(state.doctor),`<h3>${doctor} · ${role}</h3><p class="muted">从业 ${years} 年 · 擅长 ${skill}</p>`),choice('doctor-detail','医生主页')))+
+ card('预约时间',`<h3>${escape(record.time)}</h3><p class="muted">约 ${duration} 分钟</p>`,canModify()?choice('reschedule','修改预约'):'')+
+ (cityBooking&&!record.store?card('使用范围',`<p>${scope}</p><p class="muted">${cancelled()?'取消前未分配门店。':'到店机构待确认。'}</p>`):card('到店门店',detailMedia(AppMedia.venue(record.storeId),`<h3>${record.store||store}</h3><p class="muted">${scope}</p><button class="link" data-action="map">${record.address||address}</button><p class="muted">营业时间 · 10:00–20:00</p><p class="muted">联系电话 · 400-000-0000（示例）</p>`),choice('map','地图导航')))+
+ card('费用明细',`<div class="line"><span>项目原价</span><span>¥${price}</span></div><div class="line"><span>优惠金额</span><span>¥${Math.max(0,price-record.amount-(applied?.amount||0))}</span></div><div class="line"><span>${record.careCoupon?'护理优惠券':'优惠红包'}</span><span>${applied?`${escape(applied.title)} −¥${applied.amount}`:'未使用'}</span></div><div class="line total"><strong>实付款</strong><strong class="gold">¥${record.amount}</strong></div><div class="line"><span>支付状态</span><span>${cancelled()?(record.benefit?'权益可重新预约':refundStatus()+'（演示）'):record.benefit?'已使用权益（演示）':'已支付（演示）'}</span></div>`)+
+ (cancelled()||completed()?'':card('到店须知',`<ul class="arrival"><li>提前 10 分钟到店，出示预约码。</li>${salon?'':'<li>面诊时请告知近期治疗、用药及过敏情况。</li>'}<li>距预约不足 24 小时，请联系客服改约或取消。</li></ul><p class="muted">${serviceNote}</p>`,pending()?choice('cancel','取消预约'):''));
+}
+function projectIntro(){
+ return ['含肌肤评估及基础护理咨询。','由医生评估需求后说明适用方案。','含肌肤评估与基础清洁护理。','含洁面和舒缓保湿护理。','提供肩颈舒缓护理。','提供背部精油护理。','提供基础清洁护理。','预约补水项目面诊及评估。','提供毛孔清洁与基础护理。','到店评估后安排光电护理。','到店评估后安排焕肤护理。','含肌肤评估及补水护理。'][state.project];
+}
+let draftDay=null,draftTime='';
+function rescheduleView(){
+ const days=dates.map((date,index)=>`<button data-reschedule-day="${index}" aria-pressed="${index===draftDay}" ${index===2?'disabled':''}>${short(date)}<small>${weekday(date)}</small></button>`).join('');
+ const slots=times.map(time=>`<button data-reschedule-time="${time}" aria-pressed="${time===draftTime}" ${full(draftDay,time)?'disabled':''}>${time}<small>${full(draftDay,time)?'已约满':'可预约'}</small></button>`).join('');
+ return card('选择新日期',`<div class="days">${days}</div>`)+card('选择新时段',`<div class="times">${slots}</div>`);
+}
+const timeChanged=()=>draftTime&&!full(draftDay,draftTime)&&(draftDay!==state.day||draftTime!==state.time);
+function setRecordUrl(number){
+ const url=new URL(location.href);
+ if(number)url.searchParams.set('record',number);
+ else url.searchParams.delete('record');
+ url.hash='';
+ try { window.history.replaceState(null,'',url.href); }
+ catch {
+  // Local HTML previews can require the URL query to stay unchanged.
+  location.hash=number?'record='+encodeURIComponent(number):'';
+ }
+}
+
+function render(){
+ refreshStatus();
+ $('title').textContent={form:'填写预约信息',done:'预约详情',reschedule:'修改预约时间'}[step];
+ $('help').hidden=!['form','done'].includes(step);
+ $('help').textContent=step==='done'?'更多':'客服';
+ const blocked=step==='form'?blockedBenefit():'';
+ $('page').innerHTML=step==='form'?(blocked||formView()):step==='reschedule'?rescheduleView():details();
+ $('footer').innerHTML=blocked?`<a class="secondary" href="${escape(exitTarget())}">返回</a>`:step==='form'?`<div><span class="muted">预约金额</span><br><strong class="gold">¥${total()}</strong></div><p id="bookingHint" class="booking-hint" aria-live="polite">${missing().join(" · ")}</p><button id="confirm" class="primary" data-action="pay" aria-describedby="bookingHint" ${valid()?'':'disabled'}>${entitlement?'提交权益预约':'支付 ¥'+total()+' 并预约'}</button>`:step==='reschedule'?`<button class="secondary" data-action="done">返回</button><button class="primary" data-action="save-time" ${timeChanged()?'':'disabled'}>保存新时间</button>`:completed()?'<button class="secondary" data-action="support">联系客服</button><a class="primary" href="profile.html#appointments">查看我的预约</a>':`${!pending()&&canCancel()?'<button class="secondary" data-action="cancel">取消预约</button>':'<button class="secondary" data-action="support">联系客服</button>'}<button class="primary" data-action="${cancelled()?'rebook':'code'}" ${pending()?'disabled':''}>${cancelled()?'重新预约':pending()?'等待门店确认':'查看预约码'}</button>`;
+
+}
+function go(next){step=next;render();window.scrollTo(0,0)}
+function exitTarget(){
+ const nav=window.AppNav;
+ const fallback=savedNumber?'profile.html#appointments':
+  entitlement?'activity.html?'+new URLSearchParams({page:'rights',kind:entitlement.type,project:entitlement.project,city}):
+  cityBooking?'prototype.html?'+new URLSearchParams({city})+'#hot-projects':
+  'store.html?'+new URLSearchParams({id:storeId,city,from:q.get('from')||'home',...venues.context(q)});
+ return nav.returnTo(fallback);
+}
+function exit(){location.href=exitTarget();}
+
+function dialog(title,content){$('dialogTitle').textContent=title;$('dialogContent').innerHTML=content;if(!$('dialog').open)$('dialog').showModal()}
+$('back').onclick=()=>step==='reschedule'?go('done'):exit();
+$('help').onclick=()=>step==='done'?dialog('更多操作',`<div class="dialog-actions">${canModify()?choice('reschedule','修改预约'):''}${canCancel()?choice('cancel','取消预约'):''}${choice('support','联系客服')}</div>`):dialog('预约客服','<p>客服时间 10:00–20:00。正式上线后由门店提供咨询服务。</p>');
+function updateForm(){
+ if(step!=='form'||!$('confirm'))return;
+ for(const field of ['name','phone','note','agree']){
+   const input=$(field);
+   state[field]=field==='agree'?input.checked:input.value;
+ }
+ $('confirm').disabled=!valid();
+ $('bookingHint').textContent=missing().join(' · ');
+}
+$('page').addEventListener('input',updateForm);
+$('page').addEventListener('change',updateForm);
+$('page').addEventListener('focusout',updateForm);
+document.addEventListener('click',async event=>{
+ const b=event.target.closest('[data-action],[data-store],[data-offer],[data-day],[data-time],[data-choice],[data-reschedule-day],[data-reschedule-time]');
+ if(!b||b.disabled||paying)return;
+ if(b.dataset.rescheduleDay!==undefined){draftDay=Number(b.dataset.rescheduleDay);draftTime='';render();return}
+ if(b.dataset.rescheduleTime){draftTime=b.dataset.rescheduleTime;render();return}
+ if(b.dataset.store!==undefined){const index=Number(b.dataset.store);if(eligibleVenues().some(item=>item.id===index)&&index!==selectedStore){selectedStore=index;if(!selectedOffer())offerId='';state.day=null;state.time='';render()}return}
+ if(b.dataset.offer!==undefined){offerId=b.dataset.offer;render();return}
+ if(b.dataset.day!==undefined){
+   const day=Number(b.dataset.day);
+   if(day!==state.day){state.day=day;state.time=''}
+   render();b.dataset.day&&document.querySelector('[data-day="'+day+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'});return;
+ }
+ if(b.dataset.time){state.time=b.dataset.time;render();return}
+ if(b.dataset.choice){const index=Number(b.dataset.index);if(b.dataset.choice==='doctor'&&index!==state.doctor)state.time='';state[b.dataset.choice]=index;if(b.dataset.choice==='project'){if(cityBooking&&!eligibleVenues().some(item=>item.id===selectedStore))selectedStore=null;if(!selectedOffer())offerId='';}$('dialog').close();render();return}
+ switch(b.dataset.action){
+   case 'project':
+   case 'doctor': {
+     const type=b.dataset.action,options=type==='project'?projects:doctors;
+     dialog(type==='project'?'更换项目':'选择医生',options.map((option,i)=>type==='project'&&(pricing.promotionFor(i)||!cityBooking&&!venue.projectIds.includes(i))?'':`<button class="secondary option" data-choice="${type}" data-index="${i}">${option[0]} · ${option[1]}${i===state[type]?'（已选）':''}</button>`).join(''));break;
+   }
+   case 'privacy':dialog('隐私说明','<p>姓名和电话用于预约联系。原型请填写演示信息。</p>');break;
+   case 'pay':{
+     if(step!=='form'||!valid()||record||blockedBenefit())break;
+     const chosen=selectedVenue();
+     if(!chosen)break;
+     paying=true;
+     try{
+      await bookings.exclusive(()=>{
+       const active=entitlement&&bookings.activeForBenefit(entitlement.number);
+       if(active){location.href=window.AppNav.withReturn(bookings.link(active.number),exitTarget());return}
+       const offer=selectedOffer();
+       if(offerId&&!offer){offerId='';render();dialog('优惠状态已变化','<p>请核对更新后的预约金额，再提交预约。</p>');return}
+       const createdAt=Date.now(),confirmed=chosen.id===1;
+       const next={number:bookings.nextNumber(),createdAt,status:confirmed?'预约成功':'待门店确认',confirmBy:confirmed?null:createdAt+confirmHours*3600000,
+        store:chosen.name,address:venueAddress(chosen),city,scope,project:projects[state.project][0],doctor:salon?null:doctors[state.doctor][0],time:dateLabel(),
+        amount:entitlement?.price??(standard()-(offer?.amount||0)),benefit:entitlement?.number||null,
+        packet:offer?.kind==='packet'?{id:offer.id,title:offer.title,amount:offer.amount}:null,
+        careCoupon:offer?.kind==='coupon'?{id:offer.id,title:offer.title,amount:offer.amount}:null,
+        projectId:state.project,doctorId:state.doctor,storeId:chosen.id,source,scheduleDay:isoDay(dates[state.day]),scheduleTime:state.time};
+       if(storeRecord(next)){setRecordUrl(record.number);go('done')}
+      });
+     }finally{paying=false;if(step==='form')updateForm()}
+     break;
+   }
+   case 'demo-accept':{
+     const changed=await changeRecord(()=>{
+       if(!pending())return null;
+       const chosen=record.store?venues.get(record.storeId):eligibleVenues()[0];
+       return chosen?{...record,status:'预约成功',confirmedAt:Date.now(),storeId:chosen.id,store:chosen.name,address:venueAddress(chosen)}:null;
+     });
+     if(changed)render();
+     break;
+   }
+   case 'demo-refund':{
+     const changed=await changeRecord(()=>cancelled()&&!record.benefit&&refundStatus()==='退款处理中'
+       ?{...record,refundStatus:'已退款',refundedAt:Date.now()}:null);
+     if(changed)render();
+     break;
+   }
+   case 'done':go('done');break;
+   case 'rebook':
+     if(step==='done'&&cancelled()){
+       if(requestedBenefit&&!entitlement){exit();break}
+       const previous=window.AppNav.withReturn(bookings.link(record.number),exitTarget());
+       const next='booking.html?'+new URLSearchParams({source,city,...(record.store?{store:record.storeId}:{}),project:state.project,doctor:state.doctor,...(entitlement?{benefit:entitlement.number}:{})});
+       location.href=window.AppNav.withReturn(next,previous);
+     }
+     break;
+   case 'project-detail':dialog('项目详情',projectCard()+`<p>${projectIntro()}</p>`+rules);break;
+   case 'doctor-detail':dialog('医生主页',detailMedia(AppMedia.doctor(state.doctor),`<h3>${doctors[state.doctor][0]} · ${doctors[state.doctor][1]}</h3><p>擅长 ${doctors[state.doctor][2]} · 从业 ${state.doctor===0?12:10} 年</p>`));break;
+   case 'map':dialog('地图导航',`<p>${record?.address||address}</p><a class="link" href="https://uri.amap.com/search?keyword=${encodeURIComponent(city+' '+venues.get(record?.storeId??selectedStore??storeId).area)}" target="_blank" rel="noopener">在高德地图查看示例区域</a>`);break;
+   case 'support':dialog('在线客服','<p class="muted">您好，请问需要了解预约、改约还是到店签到？</p><form id="chat-demo"><label>咨询内容<textarea required rows="2"></textarea></label><button class="primary">发送</button></form>');break;
+   case 'code':
+     if(canRedeem())dialog('到店预约码',`<div class="booking-code-summary"><strong>${escape(record.store)}</strong><p class="muted">${escape(record.time)}</p><img class="qr" src="assets/booking-qr.png" alt="演示预约二维码"><p>${record.number}</p><p class="muted">到店后向门店出示此码。</p></div><div class="dialog-actions"><button class="secondary" data-action="demo-redeem">模拟门店核销</button></div>`);break;
+   case 'demo-redeem':
+     if(canRedeem())dialog('确认门店核销',`${appointmentSummary()}<p class="muted">核销后预约变为已完成，预约码失效。</p><div class="dialog-actions"><button class="secondary" data-action="code">返回预约码</button><button class="primary" data-action="demo-redeem-confirm">确认核销（演示）</button></div>`);break;
+   case 'demo-redeem-confirm':{
+     const changed=await changeRecord(()=>canRedeem()?{...record,status:'已完成',completedAt:Date.now()}:null);
+     if(changed||completed()){$('dialog').close();go('done');}
+     break;
+   }
+   case 'reschedule':
+     if(canModify()){$('dialog').close();draftDay=state.day;draftTime=state.time;go('reschedule')}break;
+   case 'save-time':
+     if(step==='reschedule'&&timeChanged()){
+      const changed=await changeRecord(()=>{
+       if(!canModify())return null;
+       state.day=draftDay;state.time=draftTime;
+       return {...record,time:dateLabel(),scheduleDay:isoDay(dates[state.day]),scheduleTime:state.time};
+      });
+      if(changed||cancelled()||completed())go('done');
+     }break;
+   case 'cancel':
+     if(canCancel())dialog('取消这次预约？',`${appointmentSummary()}<p class="muted">取消后释放原时段。${record.benefit?'有效期内可使用原权益重新预约。':`实付 ¥${record.amount} 将原路退回（演示）。`}</p><div class="dialog-actions"><button class="secondary" data-action="keep">保留预约</button><button class="primary" data-action="cancel-confirm">确认取消</button></div>`);break;
+   case 'keep':$('dialog').close();break;
+   case 'cancel-confirm':
+     if(await changeRecord(()=>canCancel()?bookings.cancel(record,'用户取消'):null)){
+      $('dialog').close();go('done');
+     }break;
+   case 'exit':exit();break;
+ }
+});
+$('dialog').addEventListener('submit',event=>{
+ if(event.target.id!=='chat-demo')return;
+ event.preventDefault();
+ $('dialogContent').textContent='消息已在原型中演示发送。';
+});
+if(!saved&&(flowDemo||location.hash==='#details-demo')){
+ state.day=1;
+ state.time='11:00';
+ const createdAt=Date.now();
+ record={number:bookings.nextNumber(),createdAt,status:flowDemo?'待门店确认':'预约成功',
+  confirmBy:flowDemo?createdAt+confirmHours*3600000:null,store,storeId,address,city,source,scope,
+  project:projects[state.project][0],projectId:state.project,doctor:salon?null:doctors[state.doctor][0],doctorId:state.doctor,
+  time:dateLabel(),amount:total(),scheduleDay:isoDay(dates[state.day]),scheduleTime:state.time};
+ step='done';
+}
+window.addEventListener('storage',event=>{
+ if(!record||event.key!=='booking:'+record.number||step==='form')return;
+ const latest=bookings.read(record.number);
+ if(!latest)return;
+ if(latest.status!==record.status&&$('dialog').open)$('dialog').close();
+ record=latest;
+ if(completed()||cancelled())step='done';
+ render();
+});
+setInterval(()=>{
+ if(step==='done'&&pending()&&record.confirmBy&&Date.now()>=record.confirmBy)render();
+},30000);
+render();
+</script></html>

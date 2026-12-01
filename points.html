@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="zh-CN" data-page="shop">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>商城 · 美丽优选</title>
+<link rel="stylesheet" href="assets/app-ui.css">
+<link rel="stylesheet" href="assets/shop-reviews.css">
+<style>
+.shell{width:min(100%,460px);min-height:100dvh;margin:auto;background:var(--app-card);padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+.shell > header{position:sticky;z-index:3;top:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+header strong{grid-column:2}
+header button:last-child{justify-self:end}
+.shop-back{justify-self:start;font-size:13px;white-space:nowrap;padding:5px 0}
+button,a{color:inherit;font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+a{text-decoration:none}
+button.plain{background:var(--app-card);border:0;padding:5px}
+.icon{display:inline-block;vertical-align:middle;width:20px;height:20px}
+.cart-button{position:relative}
+.cart-count{position:absolute;right:-4px;top:-2px;min-width:15px;padding:0 3px;border-radius:9px;background:var(--app-action);color:white;font-size:10px;text-align:center}
+h1,h2,h3,p{margin:0}
+.muted,small{font-size:12px;color:var(--app-muted)}
+.search{display:flex;gap:6px;margin:10px 0}
+.search input{flex:1;width:0;padding:8px;border:1px solid var(--app-line);border-radius:5px;font:inherit}
+.frame{border:1px solid var(--app-line);border-radius:5px;background:var(--app-card);padding:11px;margin:8px 0}
+.placeholder{display:grid;place-items:center;min-height:62px;border:1px solid var(--app-line);border-radius:4px;font-size:11px;background:var(--app-tint)}
+.tabs,.sort{display:flex;gap:13px;overflow:auto;border-bottom:1px solid var(--app-line);white-space:nowrap}
+.tabs button,.sort button{padding:7px 1px;border:0;background:none;font-size:12px;border-bottom:2px solid transparent}
+.tabs button[aria-pressed=true],.sort button[aria-pressed=true]{border-color:var(--app-gold-text);font-weight:700}
+.sort{justify-content:space-between;gap:6px}
+.price{font-weight:750;color:var(--app-ink);font-size:18px}
+del{margin-left:5px;color:var(--app-muted);font-size:11px}
+.product-hero{position:relative;margin:9px 0}
+.product-hero .photo-next{display:block;width:100%;height:clamp(250px,79vw,350px);cursor:pointer}
+.product-hero .image-count{position:absolute;right:10px;bottom:8px;background:var(--app-card);border:1px solid var(--app-line);padding:1px 8px;border-radius:4px;font-size:12px;pointer-events:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.padded{margin-top:5px}
+.guarantees{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:12px}
+.options{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.options button{padding:6px 9px;background:var(--app-card);border:1px solid var(--app-line-strong);border-radius:4px;font-size:12px}
+.options button[aria-pressed=true]{border:2px solid var(--app-gold-text);padding:5px 8px}
+.info article{padding:7px 0;border-bottom:1px solid var(--app-line)}
+.info .placeholder{height:55px;margin-top:6px}
+footer,nav[data-app-nav]{position:fixed;bottom:0;width:min(100%,460px);left:50%;transform:translateX(-50%);z-index:2}
+footer{display:flex;align-items:stretch;gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:var(--app-card);border-top:1px solid var(--app-line)}
+footer button{min-height:43px;flex:1;border:1px solid var(--app-line-strong);border-radius:4px;background:var(--app-card);font-size:12px;padding:3px;white-space:nowrap}
+footer button.tool{display:grid;justify-items:center;align-content:center;gap:1px;border:0;flex:0 0 42px;font-size:10px}
+footer button.tool .icon{width:18px;height:18px}
+footer button.primary,.primary{background:var(--app-action);color:white;border:1px solid var(--app-gold-text);border-radius:4px}
+.secondary,.primary{padding:6px 9px}
+[data-page="shop"] .shell>footer{padding-inline:8px}
+.no-nav{display:none!important}
+dialog{width:min(calc(100% - 28px),382px);padding:13px}
+dialog .row{margin-bottom:6px}
+dialog p+p{margin-top:5px}
+dialog form.filters{display:grid;gap:8px}
+.filters select{padding:5px}
+.list-row{padding:8px 0;border-bottom:1px solid var(--app-line)}
+.quantity{display:flex;align-items:center;gap:6px}
+.quantity button{width:27px;height:27px;background:var(--app-card);border:1px solid var(--app-line-strong);border-radius:4px}
+.status{min-height:18px;font-size:12px}
+@media(max-width:350px){footer button.tool{flex-basis:33px}footer button{font-size:11px}}
+
+.line-item{padding-top:5px;padding-bottom:3px}
+.checkout-product{display:grid;grid-template-columns:64px 1fr;gap:8px;margin-top:7px}
+.checkout-product .placeholder{min-height:52px}
+.address-entry{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.address-form{display:grid;gap:10px}
+.address-form label:not(.choice){display:grid;gap:4px}
+.address-form input:not([type=checkbox]),.address-form select,.address-form textarea{font:inherit;padding:7px;border:1px solid var(--app-line-strong);border-radius:4px;background:var(--app-card)}
+.choice{display:flex;align-items:center;gap:5px;margin:5px 0}
+.payment-option{background:var(--app-card);border:0;border-bottom:1px solid var(--app-line);display:flex;justify-content:space-between;align-items:center;padding:10px 0;width:100%}
+.amount-large{font-size:29px;font-weight:700}
+.success{text-align:center;padding:24px 10px}
+.success-icon{font-size:22px;display:grid;place-items:center;border:1px solid var(--app-line-strong);border-radius:50%;width:43px;height:43px;margin:0 auto 8px}
+.timeline{margin:8px 0;padding-left:18px;list-style:none}
+.timeline li{position:relative;border-left:1px solid var(--app-line-strong);padding:2px 0 11px 12px}
+.timeline li::before{content:"";position:absolute;left:-4px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--app-gold)}
+.timeline li[aria-current]::before{background:var(--app-action)}
+.timeline time{padding-left:5px}
+.order-actions{display:flex;justify-content:flex-end;gap:5px;margin-top:8px}
+
+.item-count{position:absolute;right:-5px;top:-8px;border-radius:10px;background:var(--app-action);color:white;font-size:10px;min-width:15px;padding:0 2px;text-align:center}
+.shop-cart-bar{position:fixed;left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),436px);bottom:calc(64px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:6px;border:1px solid var(--app-line-strong);border-radius:10px;padding:5px 6px 5px 9px;background:var(--app-card);z-index:2}
+.shop-cart-bar[hidden]{display:none}
+.shop-cart-bar .primary{padding:8px 12px}
+.cart-peek{display:flex;align-items:center;gap:8px;background:none;border:0;text-align:left;padding:1px 4px}
+.cart-peek span{display:grid;gap:1px}
+.has-cart-bar,.shell:has(.detail-footer){padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+.shop-feedback:empty{display:none}
+.shop-feedback{
+ position:fixed;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;
+ bottom:calc(131px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 32px);
+ padding:6px 12px;border:1px solid var(--app-line-strong);border-radius:18px;text-align:center;font-size:12px;
+}
+dialog.shop-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,460px);padding-bottom:calc(14px + env(safe-area-inset-bottom));max-height:72dvh;border-radius:10px 10px 0 0}
+.quick-quantity{margin-top:12px}
+.detail-footer{display:grid;gap:5px}
+.detail-summary{padding:1px 3px 4px}
+.detail-summary strong{font-size:17px}
+.detail-actions{display:flex;gap:4px}
+.detail-actions>*{flex:1}
+.detail-summary .quantity button{min-height:28px;min-width:28px;padding:0}
+</style>
+<link rel="stylesheet" href="assets/beauty-theme.css">
+<div class="shell">
+ <header><a class="shop-back" data-action="back" href="points.html" id="back" aria-label="返回商城" hidden>〈 商城</a><strong id="title">商城</strong><button class="plain cart-button" data-action="cart" id="cart-link" aria-label="购物车"></button></header>
+ <p id="shop-feedback" class="shop-feedback" role="status"></p>
+ <main id="page"><p class="frame muted" role="status">正在载入商城…</p><noscript><p class="frame">请开启 JavaScript 后重新打开商城。</p></noscript></main>
+ <nav aria-label="底部导航" data-app-nav></nav>
+ <div id="shop-cart-bar" class="shop-cart-bar" hidden></div>
+ <footer id="footer" hidden></footer>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title"><div class="row"><h2 id="dialog-title"></h2><form id="dialog-dismiss" method="dialog"><button class="plain" aria-label="关闭">×</button></form></div><div id="dialog-body"></div></dialog>
+<script src="assets/app-media.js"></script>
+<script src="assets/app-nav.js"></script>
+<script src="assets/points-account.js"></script>
+<script src="assets/shop-reviews.js"></script>
+<script src="assets/shop-catalog.js"></script>
+<script>
+(function () {
+'use strict';
+
+if(['#history','#coupons'].includes(location.hash)){
+ location.replace('points-benefits.html'+location.search+location.hash);
+ return;
+}
+const $=id=>document.getElementById(id);
+if(!window.PointsAccount||!window.AppNav||!window.ShopReviews||!window.ShopCatalog){
+ $('page').innerHTML='<p class="frame" role="alert">商城组件未载入。请从原型目录重新打开商城。</p>';
+ return;
+}
+const account=window.PointsAccount;
+const externalBack=window.AppNav.returnTo();
+const city=window.AppNav.selectedCity();
+window.AppNav.draw('points',city);
+const items=window.ShopCatalog.items;
+const categories=['全部','护肤美妆','家用美容仪','医美修护','面膜'];
+const icons={
+ cart:['M3 4h3l2 11h11l2-8H7','M10 20h.1m7 0h.1'],
+ plus:['M12 5v14M5 12h14'],
+ search:['M15.5 15.5 21 21M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Z'],
+ filter:['M3 6h18M6 12h12M10 18h4'],
+ ticket:['M4 6h16v4l-2 2 2 2v4H4v-4l2-2-2-2zM13 9v6'],
+ heart:['M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z'],
+ support:['M4 13V11a8 8 0 0 1 16 0v2m-16 0h4v6H4zm12 0h4v6h-4z']
+};
+const icon=name=>`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name].map(d=>'<path d="'+d+'"/>').join('')}</svg>`;
+const placeholder=label=>`<span class="placeholder">${label}</span>`;
+const itemFor=id=>items.find(item=>item.id===id);
+const variantFor=(item,id)=>item?.variants.find(v=>v.id===id);
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CART='meili-shop-cart', FAVORITES='meili-shop-favorites', CHECKOUT='meili-shop-checkout';
+function load(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch{return []}}
+const readCart=()=>load(CART).filter(row=>variantFor(itemFor(row.id),row.variant)&&Number.isInteger(row.qty)&&row.qty>0&&row.qty<=9);
+let cart=readCart(), favorite=load(FAVORITES);
+let route='home', product=null, variant=null, imageNo=1, infoTab='details';
+const initialSort=new URLSearchParams(location.search).get('sort')==='sales'?'销量':'综合';
+const promotions=[['','不限'],['新品','新品上架'],['特惠','限时特惠']];
+let category='全部', keyword='', sort=initialSort, priceDirection=1, offerFilter='', ceiling='';
+let checkout=null, receipt=null, busy=false, cartReturn=null;
+const selectedVariants={};
+let quickPick=null,detailQty=1,shopFeedback='',feedbackTimer,reviewToken='';
+const qtyTotal=()=>cart.reduce((sum,row)=>sum+row.qty,0);
+const cartTotal=()=>cartItems().reduce((sum,row)=>sum+row.variant.price*row.qty,0);
+const itemQuantity=id=>cart.reduce((sum,row)=>sum+(row.id===id?row.qty:0),0);
+const headerNames={home:'商城',detail:'商品详情',cart:'购物车',checkout:'确认订单',address:'新增收货地址',addresses:'选择收货地址',payment:'支付订单',success:'支付成功',receipt:'订单详情',logistics:'物流详情',orders:'我的订单',review:'发表评价','review-success':'评价成功',reviews:'我的评价'};
+const act=(label,action,data='',cls='plain')=>`<button class="${cls}" type="button" data-action="${action}" data-value="${data}">${label}</button>`;
+const card=(title,body)=>`<section class="frame"><h2>${title}</h2>${body}</section>`;
+const summaryRow=(title,body)=>`<div class="row"><strong>${title}</strong><span>${body}</span></div>`;
+const delivery=(body='')=>`<div class="fulfillment"><strong>实物配送 · 平台包邮</strong>${body?`<p>${body}</p>`:''}</div>`;
+const toggle=(label,action,value,active)=>`<button type="button" data-action="${action}" data-value="${value}" aria-pressed="${active}">${label}</button>`;
+function saveCart(next){
+ localStorage.setItem(CART,JSON.stringify(next));
+ cart=next;
+}
+function readRoute(){
+ const hash=location.hash;
+ const match=hash.match(/^#item=([a-z]+)$/);
+ product=match?itemFor(match[1]):null;
+ variant=product&&(variantFor(product,selectedVariants[product.id])||product.variants[0]);
+ imageNo=1;infoTab='details';detailQty=1;shopFeedback='';
+ if(product){route='detail';return}
+ if(hash==='#reviews'){route='reviews';return}
+ const reviewTarget=hash.match(/^#(review|review-success)=([A-Z0-9]+:\d+)$/);
+ if(reviewTarget){
+  reviewToken=reviewTarget[2];
+  route=reviews.target(reviewToken)?reviewTarget[1]:'orders';
+  return;
+ }
+ const target=hash.match(/^#(order|pay|success|logistics)=([A-Z0-9]+)$/);
+ if(target){
+  receipt=account.get().shopOrders.find(order=>order.number===target[2]);
+  if(!receipt){route='orders';return}
+  route={order:'receipt',pay:'payment',success:'success',logistics:'logistics'}[target[1]];
+  if((route==='payment'&&receipt.status!=='待付款')||(route==='success'&&receipt.status==='待付款')||
+   (route==='logistics'&&!receipt.shippedAt&&!receipt.afterSale&&!['待收货','已完成'].includes(receipt.status)))route='receipt';
+  return;
+ }
+ if(hash==='#cart')route='cart';
+ else if(hash==='#orders'||hash==='#after-sales'){route='orders';orderFilter=hash==='#after-sales'?'退款售后':orderFilter;}
+ else if(hash==='#checkout'&&checkout)route='checkout';
+ else if((hash==='#address'||hash==='#addresses')&&(checkout||receipt))route=hash.slice(1);
+ else route='home';
+}
+function go(next,id='',{reopenCart=false,replace=false}={}){
+ const hash={home:'',detail:'#item='+id,cart:'#cart',checkout:'#checkout',address:'#address',addresses:'#addresses',receipt:'#order='+id,payment:'#pay='+id,success:'#success='+id,logistics:'#logistics='+id,orders:'#orders',review:'#review='+id,'review-success':'#review-success='+id,reviews:'#reviews'}[next];
+ if(location.hash!==hash){
+  try{
+   const history=window.history;
+   const path=location.pathname+location.search+hash;
+   if(replace)history.replaceState(null,'',path);
+   else{
+    const parentHash=location.hash;
+    const view={orderFilter,detailQty,imageNo,infoTab,variant:variant?.id,cartReturn,addressReturn,scroll:window.scrollY||0,reopenCart};
+    history.replaceState({...history.state,shopView:view},'',location.href);
+    history.pushState({shopParentHash:parentHash},'',path);
+   }
+  }catch{location.hash=hash}
+ }
+ readRoute();render();window.scrollTo(0,0);
+}
+function restoreView(view){
+ if(!view)return;
+ orderFilter=view.orderFilter;
+ cartReturn=view.cartReturn;
+ addressReturn=view.addressReturn;
+ if(route==='detail'){
+  detailQty=view.detailQty;imageNo=view.imageNo;infoTab=view.infoTab;
+  variant=variantFor(product,view.variant)||variant;
+ }
+}
+function previousShopPage(){
+ const parent=window.history.state?.shopParentHash;
+ if(typeof parent==='string'&&typeof window.history.back==='function'&&(parent!=='#checkout'||checkout)){
+  window.history.back();
+  return true;
+ }
+ if(typeof parent!=='string'&&externalBack){location.href=externalBack;return true;}
+ return false;
+}
+function backToFallback(){
+ const replace={replace:true};
+ if(route==='checkout'){
+  go(checkout.returnTo==='peek'?'home':checkout.returnTo,checkout.lines[0].item.id,replace);
+  if(checkout.returnTo==='peek')showCartPeek();
+ }else if(route==='address'||route==='addresses'){
+  if(route==='address'&&addresses().length)go('addresses','',replace);
+  else if(addressReturn==='orders-detail')go('receipt',receipt.number,replace);
+  else go('checkout','',replace);
+ }else if(route==='payment'||route==='logistics')go('receipt',receipt.number,replace);
+ else if(route==='receipt'||route==='reviews')go('orders','',replace);
+ else if(route==='review'){
+  const selected=reviews.target(reviewToken);
+  if(reviews.isEditing(reviewToken))go('reviews','',replace);
+  else if(selected)go('receipt',selected.order.number,replace);
+  else go('orders','',replace);
+ }else if(route==='cart'&&cartReturn)go('detail',cartReturn,replace);
+ else go('home','',replace);
+}
+function filtered(){
+ const result=items.filter(p=>(category==='全部'||p.category.includes(category))&&
+  (p.name+p.description+p.category.join('')).includes(keyword)&&
+  (!offerFilter||offerFilter==='新品'&&p.tag==='新品'||offerFilter==='特惠'&&p.variants[0].original>p.variants[0].price)&&
+  (!ceiling||p.variants[0].price<=Number(ceiling)));
+ if(sort==='销量')result.sort((a,b)=>b.sold-a.sold);
+ if(sort==='价格')result.sort((a,b)=>(a.variants[0].price-b.variants[0].price)*priceDirection);
+ return result;
+}
+function productCard(p){
+ const v=p.variants[0];
+ const multi=p.variants.length>1;
+ const count=itemQuantity(p.id);
+ return `<article class="product">
+  <button class="product-open" type="button" data-action="detail" data-value="${p.id}" aria-label="查看${p.name}">
+   <span class="product-image">${AppMedia.photo(p.id)}<span class="product-label">${p.tag}</span></span>
+   <span class="product-copy"><strong>${p.name}</strong></span>
+  </button>
+  <div class="product-trade">
+   <div><strong class="price">¥${v.price}</strong>${multi?'<small class="from-price">起</small>':''}<span class="product-sold">已售 ${p.sold.toLocaleString('zh-CN')}</span></div>
+   <button class="add" type="button" data-action="quick-add" data-value="${p.id}" aria-label="${multi?'选择规格':'加入购物车'} · ${p.name}${count?'，已选 '+count+' 件':''}">${multi?'选规格':icon('plus')}${count?`<span class="item-count" aria-hidden="true">${count}</span>`:''}</button>
+  </div>
+ </article>`;
+}
+function home(){
+ const results=filtered();
+ const filters=[offerFilter&&promotions.find(([value])=>value===offerFilter)[1],ceiling&&'¥'+ceiling+'以内'].filter(Boolean);
+ return `<form id="search" class="search catalog-search" role="search">${icon('search')}<input type="search" name="query" placeholder="搜索护肤品或美容仪" aria-label="搜索护肤品或美容仪" value="${esc(keyword)}" enterkeyhint="search"><button class="catalog-search-submit">搜索</button></form>
+ <div class="tabs catalog-categories" role="group" aria-label="商品分类">${categories.map(label=>toggle(label,'category',label,category===label)).join('')}</div>
+ <div class="catalog-perks"><span>平台包邮</span>${act('积分最高抵扣 10%','points-rule','','perk-link')}${act(icon('ticket')+'优惠券','shop-coupons','','perk-link')}</div>
+ <div class="sort catalog-sort" role="group" aria-label="排序和筛选">${[['综合','综合'],['销量','销量'],['价格','价格'+(sort==='价格'?(priceDirection===1?' ↑':' ↓'):'')]].map(([key,label])=>toggle(label,'sort',key,sort===key)).join('')}${act(icon('filter')+'筛选'+(filters.length?' · '+filters.length:''),'filter','','catalog-filter')}</div>
+ ${filters.length?`<p class="catalog-active-filters"><span>${filters.join(' · ')}</span>${act('清除筛选','reset','','perk-link')}</p>`:''}
+ ${results.length?`<section class="catalog-grid" aria-label="商品列表">${results.map(productCard).join('')}</section>`:'<p class="frame muted" role="status">暂无符合条件的商品。</p>'}
+ <p class="catalog-orders">${act('我的订单','orders','','perk-link')}</p>`;
+}
+function detail(){
+ const p=product,v=variant;
+ const published=reviews.forProduct(p.id);
+ return `<div class="product-hero"><button class="photo-next placeholder" data-action="next-image" aria-label="查看下一张商品图" style="--photo-position:${[50,28,15,65,82][imageNo-1]}%">${AppMedia.photo(p.id,p.name,'',true)}</button><span class="image-count">${imageNo}/${p.images}</span></div>
+ <section class="frame product-overview">
+  <div class="row price-row"><span><strong class="price">¥${v.price}</strong><del>¥${v.original}</del></span><small>已售 ${p.sold.toLocaleString('zh-CN')}</small></div>
+  <h1>${p.name}</h1><p class="muted">${p.description}</p>
+  <div class="product-benefits"><span>积分最高抵扣 10%</span></div>
+ </section>
+ ${card('选择规格',`<div class="options product-variants" role="group" aria-label="商品规格">${p.variants.map(s=>toggle(s.name+' · ¥'+s.price,'variant',s.id,v.id===s.id)).join('')}</div>`)}
+ <section class="frame guarantees" aria-label="商品保障"><span>正品保障</span><span>闪电发货</span><span>7 天无理由退换</span></section>
+ ${delivery('按收货地址发货。')}
+ <div class="tabs" aria-label="商品信息">${toggle('商品详情','info','details',infoTab==='details')}${toggle('用户评价（'+published.length+'）','info','reviews',infoTab==='reviews')}</div>
+ <div class="info">${infoTab==='details'?card('商品介绍',`<p class="muted">${p.detail}</p>`):card('用户评价',reviews.productView(published))}</div>`;
+}
+const cartItems=()=>cart.map(row=>({item:itemFor(row.id),variant:variantFor(itemFor(row.id),row.variant),qty:row.qty}));
+function cartView(){
+ return cart.length?cartItems().map(({item:p,variant:v,qty})=>`<div class="list-row"><div class="row"><strong>${p.name} · ${v.name}</strong><strong>¥${v.price*qty}</strong></div><div class="row padded">${quantity(qty,'cart',p.id+'|'+v.id)}${act('移除','remove',p.id+'|'+v.id)}</div></div>`).join(''):'<p class="frame muted">购物车还没有商品。</p>';
+}
+const quantity=(qty,context,key='')=>`<div class="quantity">${act('−',context+'-minus',key)}<span>${qty}</span>${act('＋',context+'-plus',key)}</div>`;
+const ADDRESS='meili-shop-address';
+const paymentMethods=['微信支付','支付宝支付','银行卡支付','Apple Pay'];
+const statuses=['全部','待付款','待发货','待收货','待评价','已完成','退款售后'];
+const regions=['浙江省 杭州市 西湖区','广东省 广州市 天河区','广东省 深圳市 南山区','上海市 上海市 浦东新区','四川省 成都市 武侯区'];
+const couponId='shop-20';
+let payMethod=paymentMethods[0],orderFilter='全部',addressReturn='checkout',addressError='';
+const addresses=()=>load(ADDRESS);
+const addressById=id=>addresses().find(a=>a.id===id);
+const defaultAddress=()=>addresses().find(a=>a.default)||addresses()[0];
+function restoreCheckout(){
+ try{
+  const draft=JSON.parse(sessionStorage.getItem(CHECKOUT)||'null');
+  if(!Array.isArray(draft?.lines)||!draft.lines.length)return null;
+  const lines=draft.lines.map(({id,spec,qty})=>{
+   const item=itemFor(id),variant=variantFor(item,spec);
+   return item&&variant&&Number.isInteger(qty)&&qty>=1&&qty<=9?{item,variant,qty}:null;
+  });
+  if(lines.some(line=>!line)||(!draft.cart&&lines.length!==1))return null;
+  const cart=Boolean(draft.cart);
+  return {mode:'cash',cart,lines,returnTo:cart?(['cart','home','peek'].includes(draft.returnTo)?draft.returnTo:'cart'):'detail',addressId:addressById(draft.addressId)?.id??defaultAddress()?.id,coupon:Boolean(draft.coupon),offset:Boolean(draft.offset)};
+ }catch{return null}
+}
+function persistCheckout(){
+ try{
+  sessionStorage.setItem(CHECKOUT,JSON.stringify(checkout&&{
+   cart:checkout.cart,returnTo:checkout.returnTo,addressId:checkout.addressId,coupon:checkout.coupon,offset:checkout.offset,
+   lines:checkout.lines.map(({item,variant,qty})=>({id:item.id,spec:variant.id,qty}))
+  }));
+ }catch{}
+}
+const maskPhone=phone=>phone?phone.slice(0,3)+'****'+phone.slice(-4):'';
+const addressLabel=a=>`<strong>${esc(a.name)}　${maskPhone(a.phone)}</strong><p class="muted">${esc(a.region)} ${esc(a.street)}</p>`;
+const money=amount=>'¥'+Number(amount).toFixed(2).replace(/\.00$/,'');
+const inset=(label,body='')=>`<div class="line-item">${summaryRow(label,body)}</div>`;
+function totals(){
+ const gross=checkout.lines.reduce((sum,row)=>sum+row.variant.price*row.qty,0);
+ return account.shopQuote(gross,checkout.coupon?20:0,account.get().balance,checkout.offset);
+}
+function lineProduct(row,controls=''){
+ return `<div class="checkout-product">${AppMedia.photo(row.id,'','photo-cover')||placeholder('商品图')}<div><strong>${esc(row.name)}</strong><p class="muted">${esc(row.spec)} · 单价 ¥${row.price??'—'}</p><div class="row padded">${controls||'× '+row.qty}</div></div></div>`;
+}
+function checkoutView(){
+ const t=totals(),state=account.get(),balance=state.balance;
+ const address=addressById(checkout.addressId);
+ const addressCard=address?addressLabel(address):'<strong>填写收货地址</strong>';
+ return delivery()+
+ `<button class="frame address-entry" data-action="pick-address"><span>${addressCard}</span><span aria-hidden="true">〉</span></button>`+
+ card('商品',checkout.lines.map(({item,variant:v,qty})=>
+  lineProduct({id:item.id,name:item.name,spec:v.name,price:v.price,qty},checkout.cart?'':quantity(qty,'checkout'))+
+  (!checkout.cart&&item.variants.length>1?`<div class="options">${item.variants.map(spec=>toggle(spec.name,'checkout-spec',spec.id,spec.id===v.id)).join('')}</div>`:'')
+ ).join(''))+
+ card('优惠',`<div class="row padded"><span>优惠券</span>${act(checkout.coupon?'−¥20':'请选择','choose-coupon')}</div>
+ <label class="choice"><input type="checkbox" id="offset" ${checkout.offset&&t.available?'checked':''} ${!t.available?'disabled':''}> 使用积分抵扣${t.available?' · '+t.available+' 积分抵 '+money(t.available/100):''}</label><p class="muted">可用 ${balance} 积分，抵扣上限为券后商品金额的 10%。</p>`)+
+ card('金额汇总',`${inset('商品金额',money(t.gross))}${checkout.coupon?inset('优惠券','−¥20'):''}${t.use?inset('积分抵扣','−'+money(t.use/100)):''}${inset('运费','平台承担 · ¥0')}${inset('现金应付',money(t.cash))}<p id="payment-status" class="status" role="status"></p>`);
+}
+function addressView(){
+ return `<form id="address-form" class="frame address-form">
+ <label>收货人<input name="recipient" required maxlength="24" placeholder="请输入收货人"></label>
+ <label>手机号<input name="phone" inputmode="tel" required maxlength="11" placeholder="请输入 11 位手机号"></label>
+ <label>所在地区<select name="region" required><option value="">请选择省 / 市 / 区</option>${regions.map(region=>'<option>'+region+'</option>').join('')}</select></label>
+ <label>详细地址<textarea name="street" required maxlength="100" rows="3" placeholder="请输入街道、门牌号"></textarea></label>
+ <label class="choice"><input type="checkbox" name="preferred" ${addresses().length?'':'checked'}> 设为默认地址</label>
+ <p id="address-error" class="status" role="status">${esc(addressError)}</p></form>`;
+}
+function addressListView(){
+ const selected=addressReturn==='orders-detail'?receipt?.address?.id:checkout?.addressId;
+ return addresses().map(a=>`<button class="frame address-entry" data-action="select-address" data-value="${a.id}"><span>${addressLabel(a)}${a.default?'<small>默认地址</small>':''}</span><span>${a.id===selected?'✓':'〉'}</span></button>`).join('')+
+ act('新增收货地址','new-address','','secondary');
+}
+function paymentView(){
+ if(receipt.mode==='exchange')return card('旧版订单','<p class="muted">此订单已停用，请回商城重新下单。</p>');
+ return card('支付金额',`<p class="amount-large">${money(receipt.cash)}</p><p class="muted">订单编号 ${esc(receipt.number)}</p>`+
+ delivery(receipt.address?.region?'寄往 '+esc(receipt.address.region)+' '+esc(receipt.address.street):'按订单所选收货地址发货。'))+
+ card('支付方式',paymentMethods.map(method=>`<button class="payment-option" data-action="method" data-value="${method}" aria-pressed="${payMethod===method}"><span>${method}</span><span aria-hidden="true">${payMethod===method?'◉':'○'}</span></button>`).join(''))+
+ '<p class="muted">模拟支付，无扣款。</p><p id="payment-status" class="status" role="status"></p>';
+}
+function successView(){
+ return `<section class="frame success"><span class="success-icon" aria-hidden="true">✓</span><h1>${receipt.mode==='exchange'?'兑换成功':'支付成功'}</h1><p class="muted">待商家发货</p><p class="muted">订单编号 ${esc(receipt.number)}</p></section>`;
+}
+const shipmentDate=order=>order.shippedAt?new Date(order.shippedAt):new Date();
+const timeText=date=>new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date);
+const reviews=window.ShopReviews.create({
+ account,act,card,esc,modal,close:()=>{if($('dialog').open)$('dialog').close()},go,summaryRow,photo:placeholder,
+ formatDate:date=>new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(date)
+});
+reviews.useRender(render);
+function logisticsView(){
+ const time=shipmentDate(receipt);
+ const completed=receipt.status==='已完成'||Boolean(receipt.receivedAt)||receipt.afterSale?.type==='退货退款';
+ return card(completed?'已签收':'运输中','<p class="muted">'+(completed?'收货已确认。':'预计明天送达（模拟）')+'</p>')+
+ card('快递信息',inset('快递公司','顺丰快递（演示）')+inset('运单号','SF1234567890'))+
+ card('物流轨迹',`<ol class="timeline">${[[completed?'已签收':'运输中',completed?'订单已确认收货':'深圳转运中心，正在发往广州',0],['已揽收','深圳南山营业点已揽收',1],['商家已发货','等待快递揽收',2]].map(([title,desc,h],i)=>`<li ${i===0?'aria-current="step"':''}><strong>${title}</strong><time class="muted">${timeText(new Date(time-h*3600000))}</time><p class="muted">${desc}</p></li>`).join('')}</ol>`);
+}
+function refundBreakdown(order){
+ const prefix=order.status==='已退款'?'已退回':'预计退回';
+ return inset(prefix+'现金',money(order.cash))+
+  (order.pointsCost?inset(prefix+'积分',order.pointsCost+' 积分'):'');
+}
+function afterSaleView(order){
+ const request=order.afterSale;
+ if(!request)return '';
+ const messages={
+  '售后审核中':'商家正在审核你的申请。',
+  '待寄回':'审核通过，请填写退货物流单号。退货地址由商家提供（演示）。',
+  '退货验收中':'已提交退货物流单号，等待商家验收。',
+  '退款处理中':'商家已同意退款，等待退款到账。',
+  '已退款':'售后处理完成。'
+ };
+ const actions={
+  '售后审核中':act('模拟商家通过','after-sale-approve',order.number,'secondary'),
+  '待寄回':act('填写退货单号','after-sale-tracking',order.number,'secondary'),
+  '退货验收中':act('模拟商家验收','after-sale-receive',order.number,'secondary')
+ };
+ return card('售后进度',inset('售后类型',esc(request.type))+inset('申请原因',esc(request.reason))+
+  (request.tracking?inset('退货单号',esc(request.tracking)):'')+
+  `<p class="muted padded">${messages[order.status]||''}</p>${actions[order.status]||''}`);
+}
+function showAfterSaleForm(kind){
+ if(!receipt)return;
+ const tracking=kind==='return';
+ const types=account.shopAfterSaleOptions(receipt);
+ if(tracking?receipt.status!=='待寄回':!types.length)return;
+ const select=types.length>1?'<label>售后类型<select name="type"><option value="仅退款">仅退款 · 尚未收到商品</option><option value="退货退款">退货退款 · 已收到商品</option></select></label>':
+  `${inset('售后类型',types[0])}<input type="hidden" name="type" value="${types[0]}">`;
+ const field=tracking?'<label>退货物流单号<input name="tracking" maxlength="30" placeholder="请输入退货物流单号" required></label>':
+  '<label>售后原因<textarea name="reason" rows="3" maxlength="200" placeholder="请填写原因" required></textarea></label>';
+ const form=tracking?'after-sale-return-form':'after-sale-form';
+ modal(tracking?'填写退货单号':'申请售后',
+  `<form id="${form}" class="address-form" data-number="${receipt.number}">
+  ${tracking?'':select+(types.length===1?`<p class="muted padded">确认收货后 ${account.afterSaleDays} 天内可申请（演示）。</p>`:'')+refundBreakdown(receipt)}${field}<p class="status" id="after-sale-error" role="status"></p><button class="primary" type="submit">${tracking?'提交物流单号':'提交售后申请'}</button></form>`);
+}
+function orderDetailView(){
+ const description={'待付款':'请支付后等待商家发货。','待发货':'商家正在备货，预计 1–2 天内发货（演示）。','待收货':'包裹正在配送。','已完成':'已确认收货。','售后审核中':'已提交售后申请。','待寄回':'请寄回商品。','退货验收中':'等待商家验收退货。','退款处理中':'退款申请已提交，实付款将原路退回（演示）。','已退款':'实付款已原路退回（演示）。'};
+ const inAfterSale=account.isShopAfterSale(receipt);
+ return card(esc(reviews.orderLabel(receipt)),`<p class="muted">${reviews.pending(receipt).length?'已确认收货，可补充商品评价。':description[receipt.status]||''}${receipt.pointsCost?({'退款处理中':'完成退款后返还已使用积分。','已退款':'已使用积分已返还。'}[receipt.status]||''):''}</p><p class="muted">订单编号 ${esc(receipt.number)}</p>${receipt.status==='待发货'?act('模拟发货','ship','','secondary'):receipt.status==='退款处理中'?act('模拟退款到账','refund-complete',receipt.number,'secondary'):''}`)+
+ (receipt.address?card('收货地址',addressLabel(receipt.address)):'')+
+ card('商品信息',receipt.lines.map(row=>lineProduct(row)).join(''))+afterSaleView(receipt)+
+ card('金额信息',inset('订单金额',money(receipt.gross??receipt.cash))+inset('优惠减免','−'+money(receipt.discount??0))+inset('运费','平台承担 · ¥0')+inset('实付金额',money(receipt.cash))+(receipt.pointsCost?inset('积分使用',receipt.pointsCost+' 积分'):'')+(inAfterSale?refundBreakdown(receipt):''));
+}
+function orderActions(order){
+ const open=act('订单详情','open-order',order.number,'secondary');
+ if(order.status==='待付款')return open+act('去支付','go-pay',order.number,'primary');
+ if(order.status==='待收货')return open+act('查看物流','logistics',order.number,'secondary')+act('确认收货','receive',order.number,'primary');
+ if(order.status==='已完成'){
+  const pending=reviews.pending(order);
+  if(pending.length)return open+reviews.orderLinks(order);
+  return open+reviews.orderLinks(order)+act('再次购买','buy-again',order.number,'primary');
+ }
+ return open;
+}
+function ordersView(){
+ const orders=account.get().shopOrders.filter(o=>orderFilter==='全部'||(orderFilter==='退款售后'?account.isShopAfterSale(o):reviews.orderLabel(o)===orderFilter));
+ return `<div class="tabs">${statuses.map(label=>toggle(label,'order-filter',label,orderFilter===label)).join('')}</div><div class="order-actions">${act('我的评价','my-reviews','','secondary')}</div>`+
+ (orders.map(o=>card(esc(reviews.orderLabel(o)),o.lines.map(row=>lineProduct(row)).join('')+
+ `<div class="row padded"><span class="muted">共 ${o.lines.reduce((n,row)=>n+row.qty,0)} 件</span><strong>${o.status==='待付款'?'待付':'实付'} ${money(o.cash)}</strong></div><div class="order-actions">${orderActions(o)}</div>`)).join('')||'<p class="frame muted">暂无该状态的订单。</p>');
+}
+function render(){
+ if(checkout&&['checkout','address','addresses'].includes(route)){validateCoupon();persistCheckout();}
+ $('title').textContent=route==='review'&&reviews.isEditing(reviewToken)?'编辑评价':headerNames[route];
+ $('back').hidden=route==='home'&&!externalBack||route==='success'||route==='review-success';
+ const backToMall=!externalBack&&typeof window.history.state?.shopParentHash!=='string'&&(['detail','orders'].includes(route)||(route==='cart'&&!cartReturn));
+ $('back').textContent=backToMall?'〈 商城':'〈 返回';
+ $('back').setAttribute('aria-label',backToMall?'返回商城':'返回上一步');
+ $('cart-link').hidden=!['home','detail','receipt'].includes(route);
+ const bar=$('shop-cart-bar');
+ bar.hidden=route!=='home'||!cart.length;
+ document.querySelector('.shell').classList.toggle('has-cart-bar',!bar.hidden);
+ bar.innerHTML=bar.hidden?'':`<button type="button" class="cart-peek" data-action="peek-cart" aria-label="查看已选 ${qtyTotal()} 件商品">${icon('cart')}<span><small>已选 ${qtyTotal()} 件</small><strong>合计 ¥${cartTotal()}</strong></span></button>${act('去结算','cart-buy','','primary')}`;
+ $('cart-link').innerHTML=icon('cart')+`<span class="cart-count" aria-hidden="true" ${qtyTotal()?'':'hidden'}>${qtyTotal()}</span>`;
+ $('cart-link').setAttribute('aria-label','购物车，'+qtyTotal()+' 件');
+ document.querySelector('[data-app-nav]').classList.toggle('no-nav',route!=='home');
+ $('footer').hidden=route==='home';
+ $('footer').classList.toggle('no-nav',route==='home');
+ $('page').innerHTML={home,detail,cart:cartView,checkout:checkoutView,address:addressView,addresses:addressListView,payment:paymentView,success:successView,receipt:orderDetailView,logistics:logisticsView,orders:ordersView,review:()=>card('商品评价',reviews.form(reviewToken)),
+ 'review-success':()=>reviews.success(reviewToken),reviews:reviews.myReviews}[route]();
+ const notice=$('shop-feedback');
+ notice.textContent=shopFeedback;
+ $('footer').classList.toggle('detail-footer',route==='detail');
+ let footer='';
+ if(route==='detail')footer=`<div class="detail-summary row"><span><strong>¥${variant.price*detailQty}</strong> <small>${variant.name}</small></span>${quantity(detailQty,'detail')}</div><div class="detail-actions">`+act(icon('support')+'客服','support','','tool')+act(icon('heart')+(favorite.includes(product.id)?'已收藏':'收藏'),'favorite','','tool')+act('加入购物车','add')+act('立即购买','buy','','primary')+'</div>';
+ if(route==='cart')footer=cart.length?act('结算 ¥'+cartTotal(),'cart-buy','','primary'):act('前往商城','home','','secondary');
+ if(route==='checkout'){
+  const t=totals();
+  footer=`<button class="primary" data-action="submit-order" ${busy||account.get().balance<t.use?'disabled':''}>提交订单 · ${money(t.cash)}</button>`;
+ }
+ if(route==='address')footer='<button class="primary" form="address-form" type="submit">保存</button>';
+ if(route==='payment')footer=receipt.mode==='exchange'?act('返回商城','home','','primary'):`<button class="primary" data-action="pay" ${busy?'disabled':''}>立即支付 · ${money(receipt.cash)}</button>`;
+ if(route==='success')footer=act('继续购物','home','','secondary')+act('查看订单','open-order',receipt.number,'primary');
+ if(route==='receipt'){
+  if(receipt.status==='待发货')footer=act('申请退款','refund',receipt.number,'secondary')+act('修改地址','edit-order-address',receipt.number,'primary');
+  else if(receipt.status==='待收货'){
+   footer=act('查看物流','logistics',receipt.number,'secondary')+act('申请售后','after-sale',receipt.number,'secondary')+act('确认收货','receive',receipt.number,'primary');
+  }else if(receipt.status==='已完成'){
+   footer=(account.shopAfterSaleOptions(receipt).length?act('申请售后','after-sale',receipt.number,'secondary'):'')+
+    (reviews.pending(receipt).length?reviews.orderLinks(receipt):act('查看评价','order-reviews',receipt.number,'secondary')+act('再次购买','buy-again',receipt.number,'primary'));
+  }else if(account.isShopAfterSale(receipt))footer=act('查看售后列表','orders-after-sale','','secondary');
+  else footer=orderActions(receipt);
+ }
+ if(route==='review'&&reviews.target(reviewToken))footer=reviews.footer(reviewToken);
+ if(route==='review-success')footer=reviews.successFooter(reviewToken);
+ if(route==='logistics'||route==='orders'||route==='addresses'||route==='reviews'){
+  $('footer').hidden=true;
+  $('footer').classList.toggle('no-nav',true);
+ }
+ $('footer').innerHTML=footer;
+}
+function modal(title,body,sheet=false){
+ $('dialog').classList.toggle('shop-sheet',sheet);
+ $('dialog-title').textContent=title;$('dialog-body').innerHTML=body;
+ if(!$('dialog').open)$('dialog').showModal();
+}
+function tryAdd(p,v,qty=1){
+ const latest=readCart();
+ const existing=latest.find(row=>row.id===p.id&&row.variant===v.id);
+ if((existing?.qty||0)+qty>9){modal('数量已达上限','<p>每种规格最多可加 9 件。</p>');return false;}
+ const next=existing?latest.map(row=>row===existing?{...row,qty:row.qty+qty}:row):[...latest,{id:p.id,variant:v.id,qty}];
+ try{
+  saveCart(next);
+  shopFeedback=`已加入 ${p.name} · ${v.name} × ${qty}`;
+  render();
+  clearTimeout(feedbackTimer);
+  feedbackTimer=setTimeout(()=>{shopFeedback='';$('shop-feedback').textContent='';},2400);
+  return true;
+ }catch{modal('未能保存','<p>购物车暂不可用，请重试。</p>');return false;}
+}
+function showQuickPick(){
+ const {item,variant:spec,qty}=quickPick;
+ modal('选择规格',`<strong>${item.name}</strong><div class="options sku-options">${item.variants.map(v=>toggle(v.name+' · ¥'+v.price,'quick-spec',v.id,v.id===spec.id)).join('')}</div>
+ <div class="row quick-quantity"><span>数量</span>${quantity(qty,'quick')}</div><div class="row quick-quantity"><strong>小计 ¥${spec.price*qty}</strong>${act('加入购物车','quick-confirm','','primary')}</div>`,true);
+}
+function showCartPeek(){
+ modal('已选 '+qtyTotal()+' 件商品',cart.length?cartView()+`<div class="row quick-quantity"><strong>合计 ¥${cartTotal()}</strong>${act('去结算','cart-buy','','primary')}</div>`:'<p class="muted">购物车还没有商品。</p>',true);
+}
+function changeCart(key,delta){
+ const [id,sku]=key.split('|');
+ const next=readCart().flatMap(row=>{
+  if(row.id!==id||row.variant!==sku)return [row];
+  if(delta===0)return [];
+  return [{...row,qty:Math.min(9,Math.max(1,row.qty+delta))}];
+ });
+ try{saveCart(next);render();if(route==='home'&&$('dialog').open)showCartPeek()}catch{modal('未能更新','<p>请重试。</p>')}
+}
+function startCheckout(fromCart=false){
+ const reopenCart=fromCart&&route==='home'&&$('dialog').open;
+ const returnTo=fromCart?(reopenCart?'peek':route==='home'?'home':'cart'):'detail';
+ if($('dialog').open)$('dialog').close();
+ if(fromCart)cart=readCart();
+ checkout={mode:'cash',cart:fromCart,offset:false,coupon:false,addressId:defaultAddress()?.id,lines:fromCart?cartItems():[{item:product,variant,qty:detailQty}],returnTo};
+ if(checkout.lines.length)go('checkout','',{reopenCart});
+}
+function pickAddress(returnTo='checkout'){
+ addressReturn=returnTo;
+ addressError='';
+ go(addresses().length?'addresses':'address');
+}
+async function useAddress(id){
+ const value=addressById(id);
+ if(!value)return;
+ if(addressReturn==='orders-detail'){
+  await changeOrder('address',receipt.number,value);
+ }else if(checkout){
+  checkout.addressId=id;
+  go('checkout');
+ }
+}
+async function addAddress(form){
+ const fields=new FormData(form);
+ const name=String(fields.get('recipient')??'').trim(),phone=String(fields.get('phone')??'').trim();
+ const region=fields.get('region'),street=String(fields.get('street')??'').trim();
+ if(!name||!/^1\d{10}$/.test(phone)||!regions.includes(region)||!street){
+  $('address-error').textContent='请填写有效的收货人、11 位手机号、地区和详细地址。';
+  return;
+ }
+ const saved=addresses();
+ const value={id:'A'+Date.now()+'-'+saved.length,name,phone,region,street,default:!saved.length||fields.has('preferred')};
+ const next=[...saved.map(a=>value.default?{...a,default:false}:a),value];
+ try{
+  localStorage.setItem(ADDRESS,JSON.stringify(next));
+  await useAddress(value.id);
+ }catch{$('address-error').textContent='地址未保存，请重试。'}
+}
+function showCouponOptions(){
+ const eligible=totals().gross>=298&&account.couponAvailable(account.get());
+ modal('选择优惠券',eligible?'<p>满 ¥298 减 ¥20，可与积分叠加（演示）。</p>'+act('使用 ¥20 优惠券','apply-coupon','yes','primary')+act('不使用','apply-coupon','no','secondary'):'<p>暂无可用券。满 ¥298 可用，每券限用 1 次。</p>'+act('不使用','apply-coupon','no','secondary'));
+}
+async function submitOrder(){
+ if(busy||route!=='checkout')return;
+ const address=addressById(checkout.addressId);
+ if(!address){pickAddress();return}
+ const choseCoupon=checkout.coupon;
+ validateCoupon();
+ if(choseCoupon&&!checkout.coupon){render();$('payment-status').textContent='优惠券状态已变化，请核对新金额。';return;}
+ const current=checkout;
+ const t=totals();
+ busy=true;render();
+ try{
+  const lines=current.lines.map(({item,variant,qty})=>({id:item.id,variantId:variant.id,name:item.name,spec:variant.name,price:variant.price,qty}));
+  const result=await account.submitShopOrder({mode:current.mode,lines,cash:t.cash,gross:t.gross,discount:t.discount,pointsCost:t.use,address,coupon:current.coupon?couponId:null,fromCart:current.cart});
+  if(!result.changed){$('payment-status').textContent=result.error||'未能提交订单。';return}
+  checkout=null;persistCheckout();
+  payMethod=paymentMethods[0];
+  if(route==='checkout')go('payment',result.order.number);
+ }catch{
+  if(route==='checkout')$('payment-status').textContent='订单未保存，请重试。';
+ }finally{
+  busy=false;
+  if(route==='checkout')$('footer').querySelector('button').disabled=account.get().balance<totals().use;
+  if(route==='payment')render();
+ }
+}
+async function sendOrder(){
+ if(busy||route!=='payment'||receipt.status!=='待付款')return;
+ const current=receipt;busy=true;render();
+ try{
+  const result=await account.payShopOrder(current.number,payMethod);
+  if(!result.changed){$('payment-status').textContent=result.error||'支付未完成。';return;}
+  if(current.fromCart){
+   try{
+    saveCart(readCart().flatMap(row=>{
+     const purchased=current.lines.find(entry=>entry.id===row.id&&entry.variantId===row.variant);
+     const qty=row.qty-(purchased?.qty??0);
+     return qty>0?[{...row,qty}]:[];
+    }));
+   }catch{}
+  }
+  if(route==='payment')go('success',result.order.number);
+ }catch{
+  if(route==='payment')$('payment-status').textContent='支付未完成，请重试。';
+ }finally{
+  busy=false;
+  if(route==='payment')$('footer').querySelector('button').disabled=false;
+ }
+}
+async function changeOrder(action,number,details){
+ if(busy||!number)return;
+ busy=true;
+ try{
+  const result=await account.updateShopOrder(number,action,details);
+  if(!result.changed){
+   const error=$('after-sale-error');
+   if(error&&$('dialog').open)error.textContent=result.error||'订单状态已变化，请重新打开后再试。';
+   else modal('订单状态已变化','<p>请重新打开订单后再试。</p>');
+   return;
+  }
+  if($('dialog').open)$('dialog').close();
+  if(action==='receive'){go('receipt',number);reviews.promptAfterReceipt(result.order);return}
+  if(route==='orders'){render();return}
+  go('receipt',number);
+ }catch{modal('订单未更新','<p>请重试。</p>')}
+ finally{busy=false}
+}
+function buyAgain(number){
+ const order=account.get().shopOrders.find(o=>o.number===number);
+ const first=order?.lines[0], item=itemFor(first?.id)||items.find(p=>p.name===first?.name);
+ if(!item)return;
+ if(variantFor(item,first.variantId))selectedVariants[item.id]=first.variantId;
+ go('detail',item.id);
+}
+function validateCoupon(){
+ if(checkout.coupon&&(totals().gross<298||!account.couponAvailable(account.get())))checkout.coupon=false;
+}
+document.addEventListener('click',async event=>{
+ const tab=event.target.closest('[data-app-nav] a[data-tab="points"]');
+ if(tab?.dataset.tab==='points'){
+  if(!externalBack){event.preventDefault();go('home');}
+  return;
+ }
+ const button=event.target.closest('[data-action]');
+ if(!button||button.disabled)return;
+ const {action,value}=button.dataset;
+ switch(action){
+  case 'home':go('home');break;
+  case 'back':
+   event.preventDefault();
+   if(!busy&&!previousShopPage())backToFallback();
+   break;
+  case 'cart':if($('dialog').open)$('dialog').close();if(!busy){cartReturn=route==='detail'?product.id:null;go('cart');}break;
+  case 'detail':go('detail',value);break;
+  case 'category':category=value;render();break;
+  case 'sort':if(value==='价格')priceDirection=sort==='价格'?-priceDirection:1;sort=value;render();break;
+  case 'reset':offerFilter='';ceiling='';render();break;
+  case 'points-rule':modal('积分抵扣规则','<p>100 积分抵 ¥1，最多抵扣券后商品金额的 10%，其余用现金支付。</p>');break;
+  case 'shop-coupons':modal('商城优惠券',account.couponAvailable(account.get())?'<p>满 ¥298 减 ¥20，下单时选择（演示）。</p>':'<p>本期演示券已使用。</p>');break;
+  case 'filter':modal('筛选商品',`<form id="filters" class="filters"><label>商品活动 <select name="offer">${promotions.map(([value,label])=>`<option value="${value}" ${value===offerFilter?'selected':''}>${label}</option>`).join('')}</select></label><label>最高价格 <select name="ceiling"><option value="">不限</option>${[200,500,1500].map(n=>`<option ${String(n)===ceiling?'selected':''} value="${n}">¥${n}</option>`).join('')}</select></label><button class="primary">应用</button></form>`);break;
+  case 'next-image':imageNo=imageNo%product.images+1;render();break;
+  case 'variant':variant=variantFor(product,value);selectedVariants[product.id]=value;render();break;
+  case 'checkout-spec':
+   if(!busy&&route==='checkout'&&!checkout.cart&&checkout.mode==='cash'){
+    const row=checkout.lines[0],selection=variantFor(row.item,value);
+    if(selection){row.variant=selection;selectedVariants[row.item.id]=value;validateCoupon();render();}
+   }
+   break;
+  case 'info':infoTab=value;render();break;
+  case 'quick-add':{
+   const p=itemFor(value);
+   if(p.variants.length===1)tryAdd(p,p.variants[0]);
+   else{quickPick={item:p,variant:p.variants[0],qty:1};showQuickPick();}
+   break;
+  }
+  case 'quick-spec':quickPick.variant=variantFor(quickPick.item,value);showQuickPick();break;
+  case 'quick-minus':case 'quick-plus':
+   quickPick.qty=Math.min(9,Math.max(1,quickPick.qty+(action==='quick-plus'?1:-1)));showQuickPick();break;
+  case 'quick-confirm':
+   if(tryAdd(quickPick.item,quickPick.variant,quickPick.qty)){$('dialog').close();quickPick=null;}
+   break;
+  case 'peek-cart':cart=readCart();showCartPeek();break;
+  case 'detail-minus':case 'detail-plus':
+   detailQty=Math.min(9,Math.max(1,detailQty+(action==='detail-plus'?1:-1)));render();break;
+  case 'add':tryAdd(product,variant,detailQty);break;
+  case 'remove':changeCart(value,0);break;
+  case 'cart-plus':changeCart(value,1);break;
+  case 'cart-minus':changeCart(value,-1);break;
+  case 'checkout-plus':case 'checkout-minus':
+   if(!busy){checkout.lines[0].qty=Math.min(9,Math.max(1,checkout.lines[0].qty+(action==='checkout-plus'?1:-1)));validateCoupon();render();}
+   break;
+  case 'buy':startCheckout();break;
+  case 'cart-buy':startCheckout(true);break;
+  case 'favorite':{
+   const next=favorite.includes(product.id)?favorite.filter(id=>id!==product.id):[...favorite,product.id];
+   try{localStorage.setItem(FAVORITES,JSON.stringify(next));favorite=next;render()}catch{modal('收藏未保存','<p>请重试。</p>')}
+   break;
+  }
+  case 'support':modal('商城客服','<p>商品、配送与退换货咨询（演示）。</p>');break;
+  case 'pick-address':pickAddress();break;
+  case 'new-address':addressError='';go('address');break;
+  case 'select-address':await useAddress(value);break;
+  case 'choose-coupon':showCouponOptions();break;
+  case 'apply-coupon':
+   checkout.coupon=value==='yes';validateCoupon();$('dialog').close();render();break;
+  case 'submit-order':await submitOrder();break;
+  case 'method':if(paymentMethods.includes(value)){payMethod=value;render();}break;
+  case 'pay':await sendOrder();break;
+  case 'orders':orderFilter='全部';go('orders');break;
+  case 'orders-after-sale':orderFilter='退款售后';go('orders');break;
+  case 'order-filter':orderFilter=value;render();break;
+  case 'open-order':go('receipt',value);break;
+  case 'go-pay':payMethod=paymentMethods[0];go('payment',value);break;
+  case 'ship':await changeOrder('ship',receipt.number);break;
+  case 'logistics':go('logistics',value);break;
+  case 'edit-order-address':pickAddress('orders-detail');break;
+  case 'refund':
+   if(receipt?.number===value&&receipt.status==='待发货')modal('申请退款',
+    '<p>退款完成后，现金原路退回。'+(receipt.pointsCost?'本单抵扣的积分将退回积分账户。':'')+'</p>'+
+    refundBreakdown(receipt)+act('确认申请','confirm-refund',value,'primary'));
+   break;
+  case 'confirm-refund':await changeOrder('refund',value);break;
+  case 'refund-complete':await changeOrder('refund-complete',value);break;
+  case 'after-sale':if(receipt?.number===value)showAfterSaleForm('apply');break;
+  case 'after-sale-tracking':if(receipt?.number===value)showAfterSaleForm('return');break;
+  case 'after-sale-approve':case 'after-sale-receive':await changeOrder(action,value);break;
+  case 'receive':modal('确认收货？','<p>请确认已经收到商品。</p><div class="review-actions">'+act('取消','cancel-receive','','secondary')+act('确认收货','confirm-receive',value,'primary')+'</div>');break;
+  case 'cancel-receive':$('dialog').close();break;
+  case 'confirm-receive':await changeOrder('receive',value);break;
+  case 'review-skip':$('dialog').close();orderFilter='待评价';go('orders','',{replace:true});break;
+  case 'buy-again':buyAgain(value);break;
+  default:await reviews.action(action,value);
+ }
+});
+document.addEventListener('submit',async event=>{
+ const form=event.target;
+ if(['after-sale-form','after-sale-return-form'].includes(form.id)){
+  event.preventDefault();
+  const tracking=form.id==='after-sale-return-form';
+  const fields=new FormData(form);
+  await changeOrder(tracking?'after-sale-return':'after-sale-apply',form.dataset.number,tracking?fields.get('tracking'):{type:fields.get('type'),reason:fields.get('reason')});
+  return;
+ }
+ if(form.id==='shop-review-form'){event.preventDefault();await reviews.submit(form);return;}
+ if(form.id==='address-form'){event.preventDefault();await addAddress(form);}
+ if(form.id==='search'){event.preventDefault();keyword=form.elements.query.value.trim();category='全部';render();}
+ if(form.id==='filters'){event.preventDefault();offerFilter=form.elements.offer.value;ceiling=form.elements.ceiling.value;$('dialog').close();render();}
+});
+document.addEventListener('input',event=>reviews.updateFields(event.target.form));
+document.addEventListener('change',event=>{
+ if(event.target.id==='offset'&&route==='checkout'){checkout.offset=event.target.checked&&totals().available>0;render();return;}
+ void reviews.upload(event.target);
+});
+window.addEventListener('popstate',event=>{
+ if(busy)return;
+ const view=event.state?.shopView;
+ readRoute();restoreView(view);render();
+ if(view){window.scrollTo(0,view.scroll);if(view.reopenCart&&route==='home')showCartPeek();}
+});
+window.addEventListener('pageshow',()=>{cart=readCart();favorite=load(FAVORITES);render();});
+window.addEventListener('storage',event=>{
+ if(event.key!==CART&&event.key!==FAVORITES&&event.key!==account.key)return;
+ cart=readCart();favorite=load(FAVORITES);
+ if(!busy){
+  if(receipt)receipt=account.get().shopOrders.find(order=>order.number===receipt.number)||receipt;
+  render();
+ }
+});
+try{
+ checkout=restoreCheckout();
+ readRoute();
+ restoreView(window.history.state?.shopView);
+ render();
+}catch(error){
+ console.error('Storefront initialization failed',error);
+ $('page').innerHTML='<p class="frame" role="alert">商城未能初始化，请刷新后重试。</p>';
+}
+}());
+</script>
+</html>

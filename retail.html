@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN" data-page="retail">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>居家护理 · 丽人优选</title>
+<link rel="stylesheet" href="assets/profile-layout.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+<style>
+.shell{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header a{justify-self:start;text-decoration:none;padding:8px 0}
+h2{margin-bottom:8px}
+.placeholder{min-height:176px;display:grid;place-items:center;border:1px solid var(--app-line);border-radius:8px;margin-bottom:10px}
+.media{display:flex;gap:10px;align-items:center}
+.media .placeholder{min-height:54px;width:62px;flex:none;margin:0}
+.tag{display:inline-block;padding:3px 7px;border-radius:5px;background:var(--app-tint);color:var(--app-gold-text);font-size:12px;margin-bottom:5px}
+.money{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.money strong{font-size:23px}
+.quantity{display:flex;align-items:center;gap:5px}
+.quantity button{width:36px;height:36px;border:1px solid var(--app-line);border-radius:6px}
+.quantity button:disabled{opacity:.4}
+.quantity output{min-width:26px;text-align:center}
+footer{position:fixed;bottom:0;width:min(100%,460px);display:flex;align-items:center;gap:10px;padding:9px 16px calc(9px + env(safe-area-inset-bottom));z-index:2}
+footer .primary,footer .secondary{flex:1;text-align:center;text-decoration:none;padding:9px 12px;min-height:40px;font-weight:650}
+footer button:disabled{opacity:.45}
+.result{background:var(--app-tint)}
+.status{margin-top:7px}
+</style>
+<link rel="stylesheet" href="assets/beauty-theme.css">
+<div class="shell">
+ <header><a id="back" class="link" href="projects.html?resume=1">‹ 返回</a><strong id="title">商品详情</strong></header>
+ <main id="page"></main>
+ <footer id="footer"></footer>
+</div>
+<script src="assets/app-media.js"></script>
+<script src="assets/app-nav.js"></script>
+<script src="assets/retail-catalog.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const catalog=window.RetailCatalog;
+const params=new URLSearchParams(location.search);
+const city=window.AppNav.selectedCity();
+const listUrl='projects.html?'+new URLSearchParams({city,resume:'1'});
+const receipt=params.get('order')||new URLSearchParams(location.hash.slice(1)).get('order');
+let order=catalog.listOrders().find(entry=>entry.number===receipt);
+const item=catalog.itemFor(order?.product||(!receipt&&params.get('item')));
+let step=order?'done':'detail';
+let quantity=1;
+let submitting=false;
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const card=(title,body,label='')=>`<section class="card ${label}"><h2>${title}</h2>${body}</section>`;
+const amount=()=>item.price*quantity;
+const formButton=(label,action)=>`<button class="primary" type="button" data-act="${action}">${label}</button>`;
+function render(){
+ $('title').textContent={detail:'商品详情',checkout:'确认购买',done:'商品订单'}[step];
+ $('back').href=window.AppNav.returnTo(order?'profile.html#orders':listUrl);
+ $('back').dataset.act=step==='checkout'?'back':'';
+ if(!item){
+  $('page').innerHTML=card('暂未找到商品','<p class="muted">链接可能已失效。</p>');
+  $('footer').innerHTML=`<a href="${listUrl}" class="secondary">返回丽人优选</a>`;
+  return;
+ }
+ const compact=`<div class="media">${AppMedia.photo(item.id,'','photo-thumb')||'<span class="placeholder">商品图片</span>'}<div><strong>${item.name}</strong><p class="muted">${item.spec} · 居家护理</p></div></div>`;
+ if(step==='detail'){
+  $('page').innerHTML=`<section class="card">${AppMedia.photo(item.id,item.name,'photo-cover retail-cover')||'<div class="placeholder">商品图片</div>'}<span class="tag">居家护理</span><h2>${item.name} · ${item.spec}</h2><p class="muted">${item.description}</p><div class="money"><strong class="price">¥${item.price}</strong><del class="muted">¥${item.original}</del></div></section>`+
+  '<div class="fulfillment"><strong>实物配送 · 平台包邮</strong><p>按收货地址发货。</p></div>';
+  $('footer').innerHTML=formButton('直接购买','checkout');
+  return;
+ }
+ if(step==='done'){
+  $('page').innerHTML=card('购买成功',`<p>订单号 ${esc(order.number)}</p><p class="muted status">已支付（演示） · ${esc(order.status)}</p>`,'result')+
+   card('商品信息',compact+`<p class="status">数量 ${order.quantity} · 实付 <strong class="price">¥${order.amount}</strong></p>`);
+  $('footer').innerHTML=`<a class="secondary" href="profile.html#orders">我的订单</a><a class="primary" href="${listUrl}">继续浏览</a>`;
+  return;
+ }
+ $('page').innerHTML=card('购买商品',compact+`<div class="row status"><span>购买数量</span><div class="quantity"><button data-act="minus" aria-label="减少数量" ${quantity===1?'disabled':''}>−</button><output id="quantity">${quantity}</output><button data-act="plus" aria-label="增加数量" ${quantity===9?'disabled':''}>＋</button></div></div>`)+
+  card('配送方式','<div class="fulfillment"><strong>实物配送 · 平台包邮</strong><p>示例地址 · 云庭路 18 号</p></div><p class="muted">模拟支付，无扣款或发货。</p>')+
+  card('支付明细',`<div class="row"><span>商品合计</span><strong id="subtotal">¥${amount()}</strong></div><div class="row"><span>运费</span><span>平台承担 · ¥0</span></div><p id="feedback" class="muted" role="status"></p>`);
+ $('footer').innerHTML=formButton('模拟支付 ¥'+amount(),'pay');
+}
+function changeQuantity(delta,button){
+ quantity=Math.min(9,Math.max(1,quantity+delta));
+ $('quantity').textContent=quantity;
+ $('subtotal').textContent='¥'+amount();
+ $('footer').querySelector('button').textContent='模拟支付 ¥'+amount();
+ document.querySelector('[data-act="minus"]').disabled=quantity===1;
+ document.querySelector('[data-act="plus"]').disabled=quantity===9;
+ if(button.disabled)document.querySelector('[data-act="'+(delta<0?'plus':'minus')+'"]').focus();
+}
+function storeOrder(){
+ if(submitting||step!=='checkout')return;
+ submitting=true;
+ try{
+  order=catalog.submit(item,quantity);
+  const url=new URL(location.href);
+  url.hash='order='+encodeURIComponent(order.number);
+  try{window.history.replaceState(null,'',url.href)}catch{location.hash=url.hash}
+  step='done';
+  window.scrollTo(0,0);
+  render();
+ }catch{
+  $('feedback').textContent='订单未保存，请重试。';
+ }finally{submitting=false}
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-act]');
+ if(!button||button.disabled)return;
+ switch(button.dataset.act){
+  case 'back':event.preventDefault();step='detail';render();break;
+  case 'checkout':step='checkout';window.scrollTo(0,0);render();break;
+  case 'minus':changeQuantity(-1,button);break;
+  case 'plus':changeQuantity(1,button);break;
+  case 'pay':storeOrder();break;
+ }
+});
+render();
+</script>
+</html>

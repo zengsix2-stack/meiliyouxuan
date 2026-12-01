@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN" data-page="check-in">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>每日签到 · 美丽优选</title>
+<link rel="stylesheet" href="assets/profile-layout.css">
+<link rel="stylesheet" href="assets/check-in.css">
+<style>
+.shell{padding-bottom:env(safe-area-inset-bottom)}
+button:disabled{color:var(--app-muted)}
+header a{justify-self:start;text-decoration:none;padding:8px 0}
+header a:last-child{justify-self:end;color:var(--app-muted);font-size:13px}
+.summary{background:var(--app-tint);border-color:var(--app-line)}
+.summary .muted{margin:2px 0 0}
+.total{font-size:30px;color:var(--app-muted);font-weight:750;line-height:1.25}
+.controls{display:flex;align-items:center;gap:4px}
+.controls button{min-width:34px;min-height:34px;font-size:21px}
+
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:7px;text-align:center}
+.weekday{padding:3px 0;color:var(--app-muted);font-size:12px}
+.date{width:100%;min-height:41px;padding:0;border:1px solid transparent;border-radius:5px;display:grid;align-content:center}
+.date small{font-size:10px;color:var(--app-muted)}
+.date[data-signed]{background:var(--app-tint);color:var(--app-muted)}
+.date[aria-current=date],.date[aria-pressed=true]{border-color:var(--app-line-strong)}
+.date[aria-pressed=true]{background:var(--app-tint)}
+.calendar-readout{min-height:34px;margin-top:8px;padding:6px 8px;border-radius:6px;background:var(--app-page)}
+.date[data-future]{color:var(--app-muted)}
+.calendar-note{margin-top:7px}
+.history{margin:8px 0 0;padding:0;list-style:none}
+.history li{padding:7px 0;border-top:1px solid var(--app-line)}
+.history strong{color:var(--app-muted);font-size:14px;white-space:nowrap}
+.detail-link{color:var(--app-muted);font-size:13px;text-underline-offset:3px}
+.rules summary{cursor:pointer;font-weight:650}
+.rules ul{padding-left:20px;margin:8px 0 0}
+.rules li+li{margin-top:4px}
+#feedback{margin:0 0 10px;padding:8px 11px;background:var(--app-tint);border-radius:7px;color:var(--app-muted);font-size:13px}
+#feedback:empty{display:none}
+.sign-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--app-line)}.sign-stats div{display:grid;gap:2px}.sign-stats span{font-size:12px;color:var(--app-muted)}
+</style>
+<link rel="stylesheet" href="assets/app-ui.css">
+<link rel="stylesheet" href="assets/beauty-theme.css">
+<div class="shell">
+  <header><a id="back" href="profile.html">‹ 返回</a><strong>每日签到</strong><a href="#rules">规则</a></header>
+  <main>
+    <p id="feedback" role="status"></p>
+    <div id="page"></div>
+    <details class="card rules" id="rules">
+      <summary>签到规则</summary>
+      <ul class="muted">
+        <li>每天可签到 1 次（北京时间）。</li>
+        <li>连续签到每 7 天一轮。每日积分见上方，第 7 天另赠随机护理券。</li>
+        <li>中断后从第 1 天重新计算，暂不支持补签。奖励可在「我的优惠」查看。</li>
+      </ul>
+    </details>
+  </main>
+</div>
+<script src="assets/app-nav.js"></script>
+<script src="assets/points-account.js"></script>
+<script src="assets/check-in-view.js"></script>
+<script>
+const points = window.PointsAccount;
+const view = window.CheckInView;
+const page = document.querySelector('#page');
+const feedback = document.querySelector('#feedback');
+document.querySelector('#back').href=window.AppNav.returnTo('profile.html');
+const weekday = ['一', '二', '三', '四', '五', '六', '日'];
+const monthLabel = new Intl.DateTimeFormat('zh-CN', {timeZone:'UTC', year:'numeric', month:'long'});
+let month = points.dayKey().slice(0, 7);
+let busy = false;
+let selectedDay = null;
+
+function monthStart(key) {
+  return new Date(key + '-01T00:00:00Z');
+}
+
+function moveMonth(offset) {
+  const date = monthStart(month);
+  date.setUTCMonth(date.getUTCMonth() + offset);
+  const target = date.toISOString().slice(0, 7);
+  if (target <= points.dayKey().slice(0, 7)) {month = target;selectedDay = null;}
+  render();
+}
+
+function calendar(current, records) {
+  const date = monthStart(month);
+  const leading = (date.getUTCDay() + 6) % 7;
+  const days = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
+  const cells = Array.from({length: days}, (_, index) => {
+    const number = index + 1;
+    const key = month + '-' + String(number).padStart(2, '0');
+    const signed = current.days.has(key);
+    const today = key === current.today;
+    const status = signed ? '✓ 已签' : today ? '待领' : key < current.today ? '未签' : '';
+    const future = key > current.today;
+    return `<button class="date" type="button" data-act="date" data-day="${key}" ${signed ? 'data-signed' : ''} ${today ? 'aria-current="date"' : ''} ${future ? 'data-future disabled' : ''} aria-pressed="${selectedDay === key}" aria-label="${key} ${signed ? '已签到' : today ? '待领取' : future ? '尚未到达' : '未签到'}"><span>${number}</span>${status ? '<small>' + status + '</small>' : ''}</button>`;
+  }).join('');
+  const selected = records.find(item=>item.day===selectedDay);
+  const readout = selected ? `${selected.day} · +${selected.reward+(selected.bonus||0)} 积分已到账${selected.coupon?' · '+selected.coupon.name:''}`
+    : selectedDay ? `${selectedDay} · ${selectedDay===current.today?'今日待签到':'未签到'}` : '点击日期查看签到状态与到账记录。';
+  return `<section class="card"><div class="head"><h2 id="calendar-month">${monthLabel.format(date)}</h2><div class="controls"><button data-act="previous" aria-label="上个月">‹</button><button data-act="next" aria-label="下个月" ${month >= current.today.slice(0, 7) ? 'disabled' : ''}>›</button></div></div><div class="calendar">${weekday.map(day => '<span class="weekday">' + day + '</span>').join('')}${'<span aria-hidden="true"></span>'.repeat(leading)}${cells}</div><p class="muted calendar-readout" aria-live="polite">${readout}</p></section>`;
+}
+
+function render() {
+  const state = points.get();
+  const current = points.progress(state, state.day);
+  const history = [...state.checkIns].sort((a, b) => b.day.localeCompare(a.day));
+  const total = history.reduce((sum,item)=>sum+item.reward+(item.bonus||0),0);
+  const weekCoupon = current.cycle.at(-1)?.coupon;
+  page.innerHTML = `
+    <section class="card summary"><div class="head"><h2>累计签到</h2>${view.icon}</div><p><strong class="total">${history.length}</strong> 天</p><div class="sign-stats"><div><strong>${current.streak} 天</strong><span>连续签到</span></div><div><strong>${total} 积分</strong><span>累计获得</span></div><div><strong>${current.reward+current.bonus} 积分</strong><span>${current.entry?'今日已得':'今日可得'}</span></div></div></section>
+    ${calendar(current,history)}
+    <section class="card check-in-card"><div class="check-in-head"><div><h2 class="check-in-title">连续签到奖励</h2><p class="check-in-summary">${current.entry ? '今日已得' : '今日可得'} ${current.reward + current.bonus} 积分</p></div><button class="check-in-action" data-act="sign" ${current.entry || busy ? 'disabled' : ''}>${current.entry ? '今日已签到' : '立即签到'}</button></div>${view.track(current)}<p class="muted calendar-note">${weekCoupon ? '第 7 天优惠券已到账 · '+weekCoupon.name : '连续签到 7 天可获得随机医美护理券'}</p></section>
+    <section class="card"><div class="head"><h2>历史签到记录</h2><a class="detail-link" href="points.html?back=check-in.html#history">积分明细</a></div>${history.length ? `<ul class="history">${history.map(item => `<li class="row"><div><span>${item.coupon?'签到积分及连签优惠券':'每日签到积分'}</span><p class="muted">${item.day} · 已到账${item.coupon?' · '+item.coupon.name:''}</p></div><strong>+${item.reward + (item.bonus||0)} 积分</strong></li>`).join('')}</ul>` : '<p class="muted">暂无签到记录。</p>'}</section>`;
+}
+
+page.addEventListener('click', async event => {
+  const button = event.target.closest('[data-act]');
+  if (!button || button.disabled) return;
+  if (button.dataset.act === 'date') {
+    selectedDay=button.dataset.day;
+    render();
+    page.querySelector('[data-day="'+selectedDay+'"]')?.focus({preventScroll:true});
+    return;
+  }
+  if (button.dataset.act === 'previous') {moveMonth(-1);return;}
+  if (button.dataset.act === 'next') {moveMonth(1);return;}
+  if (busy) return;
+  busy = true;
+  button.disabled = true;
+  try {
+    const result = await points.checkIn();
+    month = result.entry.day.slice(0, 7);
+    selectedDay = result.entry.day;
+    feedback.textContent = view.resultMessage(result);
+  } catch {
+    feedback.textContent = '签到未写入，请重试。';
+  } finally {
+    busy = false;
+    render();
+  }
+});
+window.addEventListener('storage', event => {if (event.key === points.key) render();});
+window.addEventListener('pageshow', render);
+function showRules(){
+  if(location.hash!=='#rules')return;
+  const rules=document.querySelector('#rules');
+  rules.open=true;
+  rules.scrollIntoView({block:'nearest'});
+}
+window.addEventListener('hashchange',showRules);
+document.addEventListener('click',event=>{
+  if(location.hash==='#rules'&&event.target.closest('a[href="#rules"],a[href="check-in.html#rules"]'))showRules();
+});
+render();
+showRules();
+</script>
+</html>
