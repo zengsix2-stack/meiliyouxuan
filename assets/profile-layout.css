@@ -1,0 +1,73 @@
+:root {
+  --page: #f7f7f7;
+  --text: #333333;
+  --muted: #5d5d5d;
+  --line: #e9e9e9;
+  --gold: #9a9a9a;
+  --gold-text: #5c5c5c;
+  --inset: 16px;
+  --card-inset: 14px;
+  --card-gap: 10px;
+  --card-radius: 9px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--app-tint);
+  color: var(--text);
+  font: 14px/1.5 system-ui, "PingFang SC", sans-serif;
+}
+
+button, input, textarea, a { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible, a:focus-visible, input:focus-visible,
+textarea:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--app-action);
+  outline-offset: 2px;
+}
+
+.shell {
+  width: min(100%, 460px);
+  min-height: 100dvh;
+  margin-inline: auto;
+  background: var(--page);
+}
+
+.shell > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  min-height: 56px;
+  padding-inline: var(--inset);
+  border-bottom: 1px solid var(--line);
+  background: var(--app-card);
+}
+
+.shell > header strong { grid-column: 2; font-size: 17px; }
+.shell > main { padding: var(--card-gap) var(--inset) 12px; }
+
+.block, .card {
+  margin: 0 0 var(--card-gap);
+  padding: var(--card-inset);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--app-card);
+}
+
+.head, .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
+.muted { color: var(--muted); font-size: 13px; }
+
+@media (max-width: 350px) {
+  :root { --inset: 12px; --card-inset: 10px; }
+}

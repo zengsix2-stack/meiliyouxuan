@@ -1,0 +1,112 @@
+.check-in-card {
+  color: var(--app-ink);
+}
+.check-in-card .check-in-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.check-in-card .check-in-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 17px;
+}
+.check-in-icon {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  color: var(--app-muted);
+}
+.check-in-link {
+  color: var(--app-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  text-underline-offset: 3px;
+}
+.check-in-card .check-in-summary {
+  margin: 2px 0 0;
+  color: var(--app-muted);
+  font-size: 13px;
+}
+.check-in-card .check-in-action {
+  flex: none;
+  min-height: 38px;
+  padding: 5px 11px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: 7px;
+  background: var(--app-tint);
+  color: var(--app-muted);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.check-in-card .check-in-action:disabled {
+  border-color: var(--app-line);
+  background: var(--app-tint);
+  color: var(--app-muted);
+  cursor: default;
+}
+.check-in-track {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.check-in-track li {
+  display: grid;
+  align-content: center;
+  min-height: 48px;
+  gap: 1px;
+  padding: 3px 0;
+  border: 1px solid var(--app-line);
+  border-radius: 6px;
+  background: var(--app-page);
+  color: var(--app-muted);
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+}
+.check-in-track li strong {
+  color: var(--app-muted);
+  font-size: 12px;
+}
+.check-in-track li[data-state="complete"] {
+  border-color: var(--app-line);
+  background: var(--app-tint);
+}
+.check-in-track li[data-state="current"] {
+  border-color: var(--app-line-strong);
+  background: var(--app-tint);
+}
+.check-in-card .check-in-feedback {
+  margin: 7px 0 0;
+  color: var(--app-muted);
+  font-size: 13px;
+}
+.check-in-feedback:empty {
+  margin: 0;
+}
+.check-in-track li a {
+  display: grid;
+  gap: 1px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: inherit;
+}
+.check-in-track li a:focus-visible {
+  outline: 2px solid var(--app-action);
+  outline-offset: 2px;
+}
+.check-in-track li small {
+  font-size: 10px;
+  font-weight: 500;
+}
+.check-in-track li[data-today] {
+  border-color: var(--app-line-strong);
+}

@@ -1,0 +1,147 @@
+:root {
+  --app-width: 460px;
+  --app-page: #f6f6f6;
+  --app-card: #ffffff;
+  --app-canvas: #c6c6c6;
+  --app-ink: #242424;
+  --app-muted: #626262;
+  --app-line: #e3e3e3;
+  --app-gold: #9e9e9e;
+  --app-action: #575757;
+  --app-gold-text: #444444;
+  --app-accent: #303030;
+  --app-tint: #ededed;
+  --app-radius: 10px;
+  --app-inset: 16px;
+  --app-card-inset: 14px;
+  --app-gap: 10px;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--app-canvas);
+  color: var(--app-ink);
+  font: 14px/1.5 system-ui, "PingFang SC", sans-serif;
+}
+#app, .shell { max-width: var(--app-width); background: var(--app-page); }
+[data-page="projects"] .shell { background: var(--app-card); }
+#app { padding-inline: var(--app-inset); }
+.shell > main { padding-inline: var(--app-inset); }
+
+.shell > header {
+  min-height: 56px;
+  padding-inline: var(--app-inset);
+  background: var(--app-card);
+  border-bottom: 1px solid var(--app-line);
+}
+.shell > header strong { font-size: 17px; }
+[data-page="store"] .shell > header a,
+[data-page="store"] .shell > header button { min-width: 32px; }
+
+.block, .card, .post, .coupon, .task, .home-tile, .featured-clinic,
+.doctor, .case, .review, [data-page="store"] .section {
+  background: var(--app-card);
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+}
+[data-page="store"] .section {
+  margin: 0 var(--app-inset) var(--app-gap);
+}
+[data-page="store"] .hero { margin-bottom: var(--app-gap); }
+[data-page="profile"] .member, [data-page="points"] .balance,
+[data-page="check-in"] .summary, [data-page="booking"] .booking-status {
+  background: var(--app-tint);
+  border-color: var(--app-line);
+}
+[data-page="home"] .hero, .placeholder, .home-placeholder,
+[data-page="projects"] .photo, [data-page="points"] .photo {
+  background: var(--app-tint);
+  color: var(--app-muted);
+}
+h2, .heading h2, .check-in-card .check-in-title {
+  font-size: 17px;
+  line-height: 1.4;
+}
+.muted, .detail-note { color: var(--app-muted); }
+.price, .big, .discount { color: var(--app-accent); }
+
+.primary, .book, [data-page="home"] .cta {
+  border-radius: 8px;
+  background: var(--app-action);
+  color: var(--app-card);
+}
+.secondary, .use {
+  border: 1px solid var(--app-gold);
+  border-radius: 8px;
+  background: var(--app-card);
+  color: var(--app-gold-text);
+}
+.link, .detail-link { color: var(--app-gold-text); }
+button:disabled { cursor: default; }
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--app-action);
+  outline-offset: 2px;
+}
+.shell > footer {
+  background: var(--app-card);
+  padding-inline: var(--app-inset);
+  border-top: 1px solid var(--app-line);
+}
+dialog {
+  color: var(--app-ink);
+  border: 1px solid var(--app-line);
+  border-radius: 11px;
+}
+dialog::backdrop { background: rgb(46 35 28 / 0.42); }
+
+nav[data-app-nav] {
+  z-index: 2;
+  display: flex;
+  background: var(--app-card);
+  border-top: 1px solid var(--app-line);
+  padding: 7px 9px calc(7px + env(safe-area-inset-bottom));
+}
+nav[data-app-nav] a, nav[data-app-nav] button {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  padding: 5px 2px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  text-align: center;
+  background: transparent;
+  color: var(--app-ink);
+  font: 12px/1.25 system-ui, "PingFang SC", sans-serif;
+  text-decoration: none;
+  word-break: keep-all;
+}
+nav[data-app-nav] span { font-size: 20px; line-height: 1; }
+nav[data-app-nav] [aria-current="page"] {
+  background: var(--app-tint);
+  color: var(--app-muted);
+  font-weight: 700;
+}
+
+@media (max-width: 350px) {
+  :root { --app-inset: 12px; }
+  nav[data-app-nav] { padding-inline: 5px; }
+}
+
+/* Neutral component surfaces for the reference wireframe style. */
+.placeholder, .home-placeholder, [data-page="projects"] .photo,
+[data-page="points"] .photo { background: var(--app-media-fill); }
+[data-page="profile"] .identity { padding-bottom: 10px; }
+[data-page="profile"] .member {
+  background: var(--app-media-fill);
+  border-color: var(--app-line);
+}
+[data-page="profile"] .avatar { background: var(--app-media-fill); }
+[data-page="home"] .hero:after { display: none; }
+[data-page="home"] .quick button,
+[data-page="home"] .gift-grid .gift { background: var(--app-tint); }
+nav[data-app-nav] [aria-current="page"] { background: var(--app-tint); color: var(--app-ink); }
